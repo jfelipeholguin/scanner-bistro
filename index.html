@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1b1210">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Scanner Bistró — aprende Java viendo, no leyendo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Outfit:wght@400;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1b1210; --bg2:#241813; --surface:#2c1e17; --surface2:#362519;
+  --amber:#ffb347; --amber2:#ff9f1c; --red:#ff5a5f; --danger:#ff4d4d;
+  --blue:#4cc9f0; --mint:#7ae582; --magenta:#ff5da2; --teal:#2ec4b6;
+  --cream:#fff3e0; --paper:#f7e8d0; --ink:#221510;
+  --text:#f5e9dc; --muted:#c9b39c; --line:rgba(255,179,71,.20);
+  --navh:64px; --lamp:1;
+  --r:18px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Outfit',system-ui,sans-serif; font-size:16px; line-height:1.5;
+  overflow-x:hidden;
+}
+body::after{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:9990; opacity:.05; mix-blend-mode:overlay;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+/* scrollbars del propio lenguaje visual */
+*{scrollbar-width:thin; scrollbar-color:var(--amber2) var(--surface)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--surface)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--amber2),var(--red));border-radius:8px;border:2px solid var(--surface)}
+::-webkit-scrollbar-thumb:hover{background:var(--amber)}
+.light{scrollbar-color:#c98a4b var(--paper)}
+.light ::-webkit-scrollbar-track{background:var(--paper)}
+.light ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#e63946,#c98a4b);border-color:var(--paper)}
+
+::selection{background:var(--amber2);color:var(--ink)}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:8px}
+.mono{font-family:'JetBrains Mono',monospace}
+h1,h2,.display{font-family:'Alfa Slab One',serif;font-weight:400;letter-spacing:.5px}
+section{scroll-margin-top:calc(var(--navh) + 14px)}
+
+/* ---------- NAV ---------- */
+#nav{
+  position:fixed;top:0;left:0;right:0;height:var(--navh);z-index:1000;
+  display:flex;align-items:center;gap:18px;padding:0 clamp(14px,3vw,32px);
+  background:rgba(27,18,16,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  animation:navIn .7s cubic-bezier(.2,.9,.3,1) both;
+}
+@keyframes navIn{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);white-space:nowrap}
+.brand svg{width:30px;height:30px;flex:none}
+.brand b{font-family:'Alfa Slab One';font-size:1.15rem;color:var(--amber)}
+.brand small{display:block;font-size:.62rem;color:var(--muted);letter-spacing:.14em;text-transform:uppercase;line-height:1}
+#navLinks{display:flex;gap:4px;margin-left:auto}
+#navLinks a{
+  color:var(--muted);text-decoration:none;font-weight:600;font-size:.86rem;padding:8px 12px;border-radius:10px;
+  transition:.2s;position:relative;
+}
+#navLinks a:hover{color:var(--cream);background:rgba(255,179,71,.1)}
+#navLinks a.active{color:var(--ink);background:linear-gradient(120deg,var(--amber),var(--amber2))}
+#soundBtn{
+  display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--text);padding:8px 14px;border-radius:999px;font-weight:700;font-size:.8rem;transition:.2s;
+}
+#soundBtn:hover{border-color:var(--amber);transform:translateY(-1px)}
+#soundBtn .dot{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint)}
+#soundBtn.off .dot{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+#soundBtn svg{width:16px;height:16px}
+#menuBtn{display:none;margin-left:auto;background:var(--surface);border:1px solid var(--line);color:var(--amber);width:42px;height:42px;border-radius:12px;font-size:1.2rem}
+@media(max-width:860px){
+  #menuBtn{display:block}
+  #navLinks{
+    position:fixed;top:var(--navh);left:0;right:0;flex-direction:column;gap:2px;padding:12px 16px 16px;
+    background:rgba(27,18,16,.97);border-bottom:1px solid var(--line);
+    transform:translateY(-130%);transition:transform .3s cubic-bezier(.2,.9,.3,1);z-index:-1;
+  }
+  #navLinks.open{transform:translateY(0)}
+  #navLinks a{padding:12px}
+  #soundBtn{margin-left:0}
+}
+
+/* ---------- HERO / ESCENA ---------- */
+#escena{
+  position:relative;padding:calc(var(--navh) + 34px) clamp(14px,3vw,32px) 60px;
+  background:
+    radial-gradient(900px 500px at 12% -5%, rgba(255,159,28,.16), transparent 60%),
+    radial-gradient(700px 420px at 88% 12%, rgba(255,90,95,.10), transparent 60%),
+    radial-gradient(600px 500px at 55% 110%, rgba(76,201,240,.07), transparent 60%),
+    linear-gradient(180deg,#20141b 0%, var(--bg) 45%);
+  overflow:hidden;
+}
+.glow{position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;opacity:.5}
+.glow.g1{width:420px;height:420px;left:-120px;top:60px;background:radial-gradient(circle,rgba(255,159,28,.35),transparent 70%);animation:drift 14s ease-in-out infinite alternate}
+.glow.g2{width:360px;height:360px;right:-90px;top:280px;background:radial-gradient(circle,rgba(255,93,162,.22),transparent 70%);animation:drift 18s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(40px,-30px)}}
+.hero-head{max-width:1280px;margin:0 auto 22px;position:relative;z-index:2}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:.72rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--amber);border:1px solid var(--line);padding:6px 14px;border-radius:999px;background:rgba(255,179,71,.06);
+}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-head h1{font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;margin:14px 0 8px;color:var(--cream)}
+.hero-head h1 em{font-style:normal;color:var(--amber);text-shadow:0 0 30px rgba(255,179,71,.4)}
+.hero-head p{color:var(--muted);max-width:640px;font-size:1.02rem}
+.hero-head p code{color:var(--blue);background:rgba(76,201,240,.1);padding:2px 7px;border-radius:7px;font-family:'JetBrains Mono';font-size:.86em}
+.hero-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(340px,440px);gap:22px;align-items:start;position:relative;z-index:2}
+@media(max-width:1020px){.hero-grid{grid-template-columns:1fr}}
+
+.scene-col{position:sticky;top:calc(var(--navh) + 14px)}
+@media(max-width:1020px){.scene-col{position:static}}
+.scene-card{
+  background:linear-gradient(180deg,var(--surface),#241811);border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,243,224,.06);overflow:hidden;
+}
+.scene-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.scene-top .t{font-family:'Alfa Slab One';color:var(--amber);font-size:.95rem;letter-spacing:.05em}
+.badge{font-size:.68rem;font-weight:800;letter-spacing:.12em;padding:5px 11px;border-radius:999px;text-transform:uppercase}
+.badge.idle{background:rgba(201,179,156,.15);color:var(--muted)}
+.badge.live{background:rgba(122,229,130,.15);color:var(--mint);box-shadow:inset 0 0 0 1px rgba(122,229,130,.4)}
+.badge.busy{background:rgba(255,179,71,.15);color:var(--amber);box-shadow:inset 0 0 0 1px rgba(255,179,71,.4)}
+.badge.closed{background:rgba(255,77,77,.15);color:var(--danger);box-shadow:inset 0 0 0 1px rgba(255,77,77,.4)}
+.count-chip{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--cream);background:var(--surface2);border:1px solid var(--line);padding:5px 12px;border-radius:999px}
+.count-chip b{color:var(--amber)}
+#sceneWrap{position:relative;aspect-ratio:960/540;background:#201410}
+#sceneSvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sceneSvg .lamp-glow{opacity:var(--lamp);animation:flickerOn 1.8s ease-out both}
+#sceneSvg .lamp-cone{opacity:calc(var(--lamp)*.8);animation:flickerOn 1.8s ease-out both}
+#sceneSvg .bulb{animation:flickerOn 1.8s ease-out both}
+@keyframes flickerOn{0%{opacity:0}12%{opacity:.9}20%{opacity:.15}32%{opacity:1}44%{opacity:.4}60%,100%{opacity:var(--lamp)}}
+.star{animation:twinkle 3s ease-in-out infinite}
+.star.s2{animation-delay:1s}.star.s3{animation-delay:2s}
+@keyframes twinkle{0%,100%{opacity:.9}50%{opacity:.2}}
+#waiter{transition:transform .9s cubic-bezier(.45,.05,.35,1), opacity .4s;will-change:transform}
+#waiterFlip{transition:transform .25s}
+#waiter.walking #waiterBob{animation:bob .34s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#legL,#legR{transform-box:fill-box;transform-origin:50% 0%}
+#waiter.walking #legL{animation:stepA .34s ease-in-out infinite}
+#waiter.walking #legR{animation:stepB .34s ease-in-out infinite}
+@keyframes stepA{0%,100%{transform:rotate(18deg)}50%{transform:rotate(-18deg)}}
+@keyframes stepB{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(18deg)}}
+#waiter.closed #waiterBob{opacity:.55;filter:saturate(.5)}
+#waiter.ghost{opacity:.35!important;filter:grayscale(1)}
+#waiter.shake{animation:shakeX .5s}
+@keyframes shakeX{0%,100%{transform:translate(var(--wx,600px),0)}20%,60%{transform:translate(calc(var(--wx,600px) - 8px),0)}40%,80%{transform:translate(calc(var(--wx,600px) + 8px),0)}}
+#notepad{transition:transform .3s;transform-box:fill-box;transform-origin:100% 0%}
+#waiter.writing #notepad{transform:rotate(-18deg) translateY(-8px)}
+.hide{opacity:0!important;pointer-events:none}
+#linkPath{transition:opacity .5s;stroke-dasharray:7 9;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+#steamG path{opacity:0}
+#kitchenG.cooking #steamG path{animation:rise 1.1s ease-out infinite}
+#kitchenG.cooking #steamG path:nth-child(2){animation-delay:.3s}
+#kitchenG.cooking #steamG path:nth-child(3){animation-delay:.6s}
+@keyframes rise{0%{opacity:0;transform:translateY(6px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-22px)}}
+#kitchenG .kitchen-glow{transition:opacity .4s;opacity:.45}
+#kitchenG.cooking .kitchen-glow{opacity:1}
+#kitchenG.cooking #chefG{animation:chefBob .4s ease-in-out infinite}
+@keyframes chefBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#bellG{transform-box:fill-box;transform-origin:50% 100%}
+#kitchenG.cooking #bellG{animation:ring .5s ease-in-out 2}
+@keyframes ring{0%,100%{transform:rotate(0)}25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.pulse-target{animation:pulseT 1.4s ease-in-out 2}
+@keyframes pulseT{0%,100%{filter:none}50%{filter:drop-shadow(0 0 14px var(--amber)) brightness(1.3)}}
+
+#bubble{
+  position:absolute;left:4%;top:17%;max-width:30%;min-width:120px;
+  background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:16px;
+  padding:10px 14px;font-weight:700;font-size:clamp(.72rem,1.5vw,.95rem);line-height:1.3;
+  opacity:0;transform:scale(.6) translateY(10px);transition:.3s cubic-bezier(.34,1.56,.64,1);pointer-events:none;
+  box-shadow:0 8px 20px rgba(0,0,0,.4);word-break:break-word;z-index:5;
+}
+#bubble.show{opacity:1;transform:scale(1) translateY(0)}
+#bubble::after{content:"";position:absolute;bottom:-14px;left:26px;border:8px solid transparent;border-top-color:var(--ink)}
+#bubble.err{background:#ffe1e1;border-color:var(--danger);color:#8a1010;animation:shakeB .4s}
+#bubble.err::after{border-top-color:var(--danger)}
+@keyframes shakeB{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#bubble .bk{display:block;font-size:.68em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#a05a2c;margin-bottom:2px}
+#bubble.err .bk{color:var(--danger)}
+.anno{
+  position:absolute;font-size:clamp(.55rem,1.2vw,.72rem);font-weight:800;letter-spacing:.04em;
+  padding:4px 10px;border-radius:999px;pointer-events:none;transition:opacity .3s;white-space:nowrap;z-index:4;
+  border:1.5px solid;backdrop-filter:blur(4px);
+}
+.anno b{font-family:'JetBrains Mono';font-weight:700}
+.anno-customer{left:3%;bottom:3%;color:var(--mint);border-color:rgba(122,229,130,.5);background:rgba(20,40,25,.75)}
+.anno-waiter{left:52%;bottom:3%;color:var(--amber);border-color:rgba(255,179,71,.5);background:rgba(50,32,10,.75)}
+.anno-kitchen{right:2%;top:4%;color:var(--blue);border-color:rgba(76,201,240,.5);background:rgba(10,30,45,.75)}
+#sceneWrap:not(.anno-on) .anno{opacity:0}
+#vignette{position:absolute;inset:0;pointer-events:none;opacity:0;z-index:6}
+#vignette.red{background:radial-gradient(ellipse at center,transparent 40%,rgba(255,40,40,.45));animation:vflash .6s}
+#vignette.amber{background:radial-gradient(ellipse at center,transparent 40%,rgba(255,159,28,.4));animation:vflash .6s}
+@keyframes vflash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+.ticket-fly{
+  position:absolute;left:33%;top:60%;background:var(--paper);color:var(--ink);border:2px dashed #b97b1e;
+  padding:6px 10px;border-radius:6px;font-family:'JetBrains Mono';font-size:.7rem;font-weight:700;z-index:7;
+  transition:transform .7s cubic-bezier(.5,-.2,.6,1), opacity .7s;box-shadow:0 6px 14px rgba(0,0,0,.4);pointer-events:none;
+}
+.ticket-fly.go{transform:translate(280%,-160%) scale(.55) rotate(10deg);opacity:0}
+.caption-bar{
+  display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line);
+  background:rgba(0,0,0,.25);min-height:58px;
+}
+#capIcon{font-size:1.4rem;flex:none;animation:capPop .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes capPop{from{transform:scale(.4)}to{transform:scale(1)}}
+#capText{font-weight:600;font-size:.92rem;color:var(--cream)}
+#capText code{font-family:'JetBrains Mono';color:var(--amber);font-size:.86em;background:rgba(255,179,71,.1);padding:1px 6px;border-radius:6px}
+
+/* ---------- PANEL DE CONTROL ---------- */
+.panel{display:flex;flex-direction:column;gap:14px}
+.step-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step-dot{
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:12px;padding:8px 6px;font-size:.74rem;font-weight:800;letter-spacing:.04em;
+  display:flex;align-items:center;justify-content:center;gap:6px;transition:.2s;
+}
+.step-dot .sn{
+  width:20px;height:20px;border-radius:7px;background:rgba(255,255,255,.07);
+  display:inline-flex;align-items:center;justify-content:center;font-size:.7rem;
+}
+.step-dot.active{border-color:var(--amber);color:var(--cream);background:rgba(255,179,71,.12)}
+.step-dot.active .sn{background:linear-gradient(135deg,var(--amber),var(--red));color:var(--ink)}
+.step-dot.done:not(.active){border-color:rgba(122,229,130,.35);color:var(--mint)}
+.step-dot.done:not(.active) .sn{background:rgba(122,229,130,.18);color:var(--mint)}
+.step-dot:disabled{opacity:.35;cursor:not-allowed}
+.card.step-hidden{display:none}
+.card.step-reveal{animation:cardIn .32s ease-out}
+.step2-next,.step4-back{margin-top:12px}
+#closeBtn.step-hidden{display:none}
+.card{
+  background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:var(--r);
+  padding:16px;box-shadow:0 14px 34px -14px rgba(0,0,0,.55);
+}
+.card h3{font-size:.72rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.card h3 .n{
+  width:22px;height:22px;border-radius:8px;background:linear-gradient(135deg,var(--amber),var(--red));color:var(--ink);
+  display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;flex:none;
+}
+.btn{
+  border:none;border-radius:14px;font-weight:800;font-size:.92rem;padding:13px 18px;transition:.18s;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;width:100%;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(120deg,var(--amber),var(--amber2) 60%,#ff7b54);color:var(--ink);box-shadow:0 8px 22px -6px rgba(255,159,28,.5)}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 28px -6px rgba(255,159,28,.65)}
+.btn-primary:disabled{filter:grayscale(.6) brightness(.7);cursor:not-allowed;box-shadow:none}
+.btn-ghost{background:var(--surface2);color:var(--cream);border:1px solid var(--line)}
+.btn-ghost:hover:not(:disabled){border-color:var(--amber);transform:translateY(-1px)}
+.btn-ghost:disabled{opacity:.4;cursor:not-allowed}
+.btn-danger{background:rgba(255,77,77,.12);color:var(--danger);border:1px solid rgba(255,77,77,.4)}
+.btn-danger:hover:not(:disabled){background:rgba(255,77,77,.22)}
+.btn-danger:disabled{opacity:.4;cursor:not-allowed}
+.btn.pulse{animation:btnPulse 1s ease-in-out 2}
+@keyframes btnPulse{0%,100%{box-shadow:none}50%{box-shadow:0 0 0 5px rgba(255,179,71,.4)}}
+.btn.shake{animation:shakeB .4s}
+
+.import-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px dashed var(--line)}
+.import-row code{font-family:'JetBrains Mono';font-size:.72rem;color:var(--magenta);flex:1;min-width:0}
+.import-row .lbl{font-size:.66rem;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:block}
+.switch{position:relative;width:46px;height:26px;border-radius:999px;background:#4a3527;border:1px solid var(--line);transition:.2s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch[aria-pressed="true"]{background:linear-gradient(120deg,var(--mint),var(--teal))}
+.switch[aria-pressed="true"]::after{left:22px;background:var(--ink)}
+.import-row.flash{animation:importFlash .8s 2}
+@keyframes importFlash{0%,100%{border-color:var(--line)}50%{border-color:var(--danger);box-shadow:0 0 18px rgba(255,77,77,.4)}}
+
+.codeline{
+  margin-top:12px;background:#140d0a;border:1px solid var(--line);border-radius:12px;padding:13px 12px;
+  font-family:'JetBrains Mono';font-size:clamp(.78rem,1.6vw,.95rem);display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;min-height:52px;
+}
+.tok{
+  padding:3px 7px;border-radius:8px;border:1.5px solid transparent;background:transparent;color:inherit;
+  font-family:inherit;font-size:inherit;font-weight:700;opacity:0;transform:scale(.5);transition:.25s cubic-bezier(.34,1.56,.64,1);
+}
+.tok.on{opacity:1;transform:scale(1)}
+.tok:hover{border-color:currentColor;transform:scale(1.1)}
+.tok.cls{color:var(--amber);background:rgba(255,179,71,.1)}
+.tok.var{color:var(--blue);background:rgba(76,201,240,.1)}
+.tok.kw{color:var(--magenta);background:rgba(255,93,162,.1)}
+.tok.src{color:var(--mint);background:rgba(122,229,130,.1)}
+.tok.op{color:var(--muted)}
+.codeline .placeholder{color:#5a4636;font-size:.8em;font-weight:400}
+
+.input-row{display:flex;gap:8px}
+#clientInput{
+  flex:1;min-width:0;background:#140d0a;border:1.5px solid var(--line);border-radius:12px;color:var(--cream);
+  font-family:'JetBrains Mono';font-size:16px;padding:12px 14px;transition:.2s;
+}
+#clientInput:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(76,201,240,.15);outline:none}
+#diceBtn{flex:none;width:48px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;font-size:1.2rem;transition:.2s}
+#diceBtn:hover{border-color:var(--amber);transform:rotate(15deg)}
+.type-guess{margin-top:8px;font-size:.72rem;font-weight:700;color:var(--muted)}
+.type-guess b{font-family:'JetBrains Mono';padding:2px 8px;border-radius:6px}
+.type-guess b.int{color:var(--amber);background:rgba(255,179,71,.12)}
+.type-guess b.double{color:var(--blue);background:rgba(76,201,240,.12)}
+.type-guess b.bool{color:var(--magenta);background:rgba(255,93,162,.12)}
+.type-guess b.str{color:var(--mint);background:rgba(122,229,130,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{
+  background:var(--surface2);border:1px solid var(--line);color:var(--cream);border-radius:999px;
+  font-family:'JetBrains Mono';font-size:.74rem;padding:6px 13px;transition:.15s;
+}
+.chip:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-2px)}
+.methods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbtn{
+  background:#140d0a;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;text-align:left;transition:.18s;
+  display:flex;flex-direction:column;gap:2px;
+}
+.mbtn .m{font-family:'JetBrains Mono';font-weight:700;font-size:.82rem;color:var(--blue)}
+.mbtn .d{font-size:.66rem;color:var(--muted);font-weight:600}
+.mbtn:hover:not(:disabled){border-color:var(--blue);transform:translateY(-2px);box-shadow:0 8px 18px -8px rgba(76,201,240,.4)}
+.mbtn:disabled{opacity:.35;cursor:not-allowed}
+.mbtn.warn{border-color:rgba(255,77,77,.5)}
+.mbtn.warn .m{color:var(--danger)}
+.mbtn.pulse{animation:btnPulse 1s ease-in-out 2}
+.actions-row{display:flex;gap:8px}
+.actions-row .btn{flex:1;font-size:.78rem;padding:11px 8px;min-height:44px}
+.sliders{display:flex;flex-direction:column;gap:12px}
+.slider-row{display:flex;align-items:center;gap:12px}
+.slider-row label{font-size:.72rem;font-weight:800;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;width:92px;flex:none}
+.slider-row output{font-family:'JetBrains Mono';font-size:.74rem;color:var(--amber);width:44px;text-align:right;flex:none}
+input[type=range]{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:99px;background:linear-gradient(90deg,var(--amber2),var(--red));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--cream);border:3px solid var(--amber2);cursor:grab;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:.15s}
+input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cream);border:3px solid var(--amber2);cursor:grab}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:4px}
+.toggle-row span{font-size:.78rem;font-weight:700;color:var(--cream)}
+
+.log-card h3 .live-dot{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);animation:blink 1.6s infinite;margin-left:auto}
+#log{
+  background:#0d0906;border:1px solid var(--line);border-radius:12px;padding:12px;height:190px;overflow-y:auto;
+  font-family:'JetBrains Mono';font-size:.72rem;line-height:1.75;
+}
+#log .ln{display:flex;gap:8px;animation:lnIn .3s ease-out}
+@keyframes lnIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+#log .p{flex:none;font-weight:700}
+#log .code{color:var(--blue)} #log .code .p{color:var(--blue)}
+#log .ok{color:var(--mint)} #log .err{color:var(--danger)} #log .info{color:var(--amber)} #log .out{color:var(--cream)}
+#log .wordbreak{word-break:break-word;min-width:0}
+.rail-wrap{margin-top:12px}
+.rail-wrap .rl{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+#rail{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;min-height:64px}
+#rail:empty::after{content:"Aún no hay comandas entregadas…";color:#5a4636;font-size:.74rem;font-style:italic;align-self:center}
+.ticket{
+  flex:none;background:var(--paper);color:var(--ink);border-radius:6px;padding:7px 11px;min-width:86px;
+  border-top:4px solid var(--red);box-shadow:0 5px 12px rgba(0,0,0,.4);transform:rotate(-1.5deg);transition:.2s;
+  animation:ticketIn .4s cubic-bezier(.34,1.56,.64,1);
+}
+.ticket:nth-child(even){transform:rotate(1.5deg)}
+.ticket:hover{transform:rotate(0) translateY(-4px)}
+@keyframes ticketIn{from{opacity:0;transform:translateY(14px) rotate(6deg)}to{opacity:1}}
+.ticket .v{font-family:'JetBrains Mono';font-weight:700;font-size:.8rem;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ticket .t{font-size:.6rem;font-weight:800;color:#a05a2c;text-transform:uppercase;letter-spacing:.06em}
+.ticket .m{font-family:'JetBrains Mono';font-size:.58rem;color:#7a5a3c}
+
+/* ---------- SECCIONES ---------- */
+.sec{padding:74px clamp(14px,3vw,32px);position:relative}
+.sec-inner{max-width:1180px;margin:0 auto}
+.sec-head{margin-bottom:34px}
+.sec-head .k{font-size:.7rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;margin-bottom:10px;display:inline-block}
+.sec-head h2{font-size:clamp(1.6rem,3.4vw,2.5rem);line-height:1.15}
+.sec-head p{margin-top:8px;max-width:620px;font-size:.98rem}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1)}
+.reveal.in{opacity:1;transform:none}
+
+/* anatomía */
+#anatomia{background:linear-gradient(180deg,var(--bg) 0%,#141b26 55%,var(--bg) 100%);border-top:1px solid var(--line)}
+#anatomia .k{color:var(--blue)} #anatomia h2{color:var(--cream)} #anatomia p{color:var(--muted)}
+.ana-line{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:center;background:#0d1420;border:1px solid rgba(76,201,240,.25);
+  border-radius:18px;padding:22px 18px;font-family:'JetBrains Mono';font-size:clamp(.9rem,2.4vw,1.35rem);
+  box-shadow:0 20px 50px -20px rgba(76,201,240,.2);
+}
+.atok{padding:6px 12px;border-radius:11px;border:2px solid transparent;background:transparent;font-family:inherit;font-size:inherit;font-weight:700;transition:.2s}
+.atok:hover{transform:translateY(-3px)}
+.atok.sel{border-color:currentColor;box-shadow:0 0 20px -4px currentColor}
+.atok.cls{color:var(--amber)} .atok.var{color:var(--blue)} .atok.kw{color:var(--magenta)} .atok.src{color:var(--mint)} .atok.op{color:var(--muted)}
+.ana-card{
+  margin-top:22px;display:grid;grid-template-columns:96px 1fr auto;gap:20px;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;
+  animation:cardIn .35s ease-out;
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.ana-icon{font-size:3.2rem;text-align:center;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5))}
+.ana-body .role{font-size:.64rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:4px 10px;border-radius:999px;display:inline-block;margin-bottom:8px}
+.ana-body h4{font-family:'Alfa Slab One';font-size:1.25rem;color:var(--cream);margin-bottom:6px}
+.ana-body p{color:var(--muted);font-size:.92rem;max-width:560px}
+.ana-body p code{font-family:'JetBrains Mono';color:var(--blue);font-size:.86em}
+.ana-see{flex:none}
+.ana-see .btn{width:auto;font-size:.78rem;padding:10px 16px}
+@media(max-width:720px){.ana-card{grid-template-columns:1fr;text-align:center}.ana-icon{font-size:2.6rem}.ana-see .btn{width:100%}}
+
+/* práctica visual guiada (otra analogía: La Taquilla del Cine) */
+.ana-practice{
+  margin-top:26px;background:linear-gradient(180deg,var(--surface),#1a120f);
+  border:1px solid rgba(255,179,71,.28);border-radius:22px;overflow:hidden;
+  box-shadow:0 24px 54px -24px rgba(0,0,0,.7);
+}
+.prac-top{
+  display:flex;align-items:center;gap:10px;padding:13px 18px;
+  border-bottom:1px solid var(--line);flex-wrap:wrap;
+}
+.prac-top .t{font-family:'Alfa Slab One';color:var(--amber);font-size:.95rem;letter-spacing:.04em}
+.prac-badge{
+  margin-left:auto;font-size:.68rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:rgba(0,0,0,.28);
+}
+.prac-badge.done{color:var(--ink);background:linear-gradient(120deg,var(--mint),#4ade80);border-color:transparent}
+.prac-stage{
+  position:relative;aspect-ratio:760/235;background:#120d10;border-bottom:1px solid var(--line);overflow:hidden;
+}
+.prac-stage svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.prac-stage .booth-glow{opacity:0;transition:opacity .5s}
+.prac-stage.lit .booth-glow{opacity:1}
+.prac-stage #pGhost{opacity:0;transition:opacity .4s, transform .4s;transform:translateY(8px)}
+.prac-stage.has-type #pGhost{opacity:.42;transform:none}
+.prac-stage.hired #pGhost{opacity:0}
+.prac-stage #pClerk{opacity:0;transform:translateY(16px) scale(.94);transition:opacity .45s, transform .5s cubic-bezier(.34,1.56,.64,1)}
+.prac-stage.hired #pClerk{opacity:1;transform:none}
+.prac-stage #pTagG{opacity:0;transform:scale(.75);transform-box:fill-box;transform-origin:50% 50%;transition:.35s cubic-bezier(.34,1.56,.64,1)}
+.prac-stage.has-name #pTagG{opacity:1;transform:scale(1)}
+.prac-stage #pWave{opacity:0;stroke-dasharray:6 7;animation:flow 1.1s linear infinite;transition:opacity .4s}
+.prac-stage.has-src #pWave{opacity:1}
+.prac-stage #pOutErr{opacity:0;transition:opacity .25s}
+.prac-stage.err-out #pOutErr{opacity:1}
+.prac-stage #pSpeech{opacity:0;transform:scale(.75);transform-box:fill-box;transform-origin:20% 80%;transition:.35s cubic-bezier(.34,1.56,.64,1)}
+.prac-stage.ask-tickets #pSpeech{opacity:1;transform:scale(1)}
+.prac-stage #pTicket{opacity:0;transform:translateX(-18px) rotate(-8deg);transition:.5s cubic-bezier(.34,1.56,.64,1)}
+.prac-stage.served #pTicket{opacity:1;transform:none}
+.prac-stage.shake-stage svg{animation:shakeB .38s}
+
+.prac-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.prac-codebar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+  background:#0d1420;border:1px solid rgba(76,201,240,.22);border-radius:14px;
+  padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:clamp(.84rem,2vw,1.1rem);font-weight:700;
+}
+.pchip{
+  padding:5px 11px;border-radius:9px;border:1.5px dashed rgba(201,179,156,.3);
+  color:rgba(201,179,156,.45);transition:.25s;min-width:68px;text-align:center;
+}
+.pchip.active{
+  border-style:solid;border-color:var(--amber);color:var(--amber);
+  background:rgba(255,179,71,.1);box-shadow:0 0 16px -4px rgba(255,179,71,.5);
+}
+.pchip.filled{border-style:solid;border-color:rgba(122,229,130,.45);background:rgba(122,229,130,.08)}
+.pchip.filled.c-cls{color:var(--amber)} .pchip.filled.c-var{color:var(--blue)}
+.pchip.filled.c-kw{color:var(--magenta)} .pchip.filled.c-src{color:var(--mint)}
+.pchip.filled.c-fn{color:var(--mint)}
+.pop{color:var(--muted)}
+.prac-line2{width:100%;display:none;align-items:center;justify-content:center;gap:6px;margin-top:6px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.1)}
+.prac-line2.show{display:flex;flex-wrap:wrap}
+
+.prac-prompt{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.prac-q{font-size:.95rem;color:var(--cream);font-weight:600}
+.prac-q b{color:var(--amber)}
+.prac-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:640px){.prac-choices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pchoice{
+  font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.9rem;
+  padding:12px 10px;border-radius:12px;border:1.5px solid var(--line);
+  background:var(--surface2);color:var(--cream);transition:.18s;text-align:center;
+}
+.pchoice:hover:not(:disabled){border-color:var(--amber);transform:translateY(-2px);background:rgba(255,179,71,.1)}
+.pchoice.wrong{border-color:var(--danger);background:rgba(255,77,77,.14);color:#ffb3b3;animation:shakeB .36s}
+.pchoice.right{border-color:var(--mint);background:rgba(122,229,130,.16);color:var(--mint)}
+.prac-fb{
+  font-size:.86rem;font-weight:600;color:var(--muted);padding:10px 14px;border-radius:11px;
+  background:rgba(0,0,0,.26);border:1px solid var(--line);min-height:42px;display:flex;align-items:center;gap:8px;
+}
+.prac-fb.ok{color:var(--mint);border-color:rgba(122,229,130,.4);background:rgba(122,229,130,.08)}
+.prac-fb.err{color:#ffb3b3;border-color:rgba(255,77,77,.4);background:rgba(255,77,77,.09)}
+.prac-fb code{font-family:'JetBrains Mono';background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;font-size:.86em}
+.prac-foot{display:flex;justify-content:flex-end}
+.prac-foot .btn{width:auto;padding:8px 14px;font-size:.8rem}
+.prac-code-wrap{display:none;animation:cardIn .4s ease-out}
+.prac-code-wrap.show{display:block}
+.prac-code-wrap .code-shell{margin-top:4px}
+
+/* optimización móvil / Android */
+@media(max-width:520px){
+  .step-nav{gap:6px}
+  .step-dot{flex-direction:column;gap:3px;padding:7px 4px;font-size:.66rem;min-height:48px}
+  .chip{padding:9px 14px;font-size:.8rem;min-height:40px}
+  .mbtn{min-height:52px;padding:10px 10px}
+  .mbtn .m{font-size:.78rem}
+  .pchoice{min-height:48px;font-size:.84rem;padding:12px 8px}
+  .atok{padding:8px 11px;min-height:42px}
+  .prac-body{padding:14px}
+  .prac-codebar{font-size:.8rem;padding:12px 10px}
+  .anno{font-size:.52rem;padding:3px 6px}
+  .anno-customer{left:2%;bottom:2%}
+  .anno-waiter{left:auto;right:2%;bottom:2%}
+  .anno-kitchen{right:2%;top:3%}
+  #bubble{max-width:46%;padding:8px 10px}
+  .scene-top{padding:10px 12px}
+  .caption-bar{padding:11px 12px}
+}
+@media(max-width:390px){
+  .methods{grid-template-columns:1fr}
+}
+
+/* carta (menú claro) */
+#carta{background:linear-gradient(180deg,var(--paper),#f0dcc0);color:var(--ink)}
+#carta .k{color:#c22f3a} #carta h2{color:var(--ink)} #carta .sec-head p{color:#6b4a33}
+.menu-board{
+  background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:clamp(18px,3vw,36px);
+  box-shadow:10px 10px 0 rgba(34,21,16,.9);position:relative;
+}
+.menu-board::before{
+  content:"MENÚ DEL DÍA";position:absolute;top:-16px;left:50%;transform:translateX(-50%);
+  background:var(--red);color:var(--cream);font-family:'Alfa Slab One';font-size:.8rem;letter-spacing:.14em;
+  padding:6px 20px;border-radius:999px;border:3px solid var(--ink);white-space:nowrap;
+}
+.menu-item{
+  display:grid;grid-template-columns:1fr auto;gap:6px 16px;padding:18px 4px;border-bottom:2px dashed #d9c4a5;align-items:center;
+}
+.menu-item:last-child{border-bottom:none}
+.mi-name{font-family:'JetBrains Mono';font-weight:700;font-size:clamp(.95rem,2vw,1.15rem);color:#c22f3a}
+.mi-name .dots{color:#c9b39c;font-weight:400}
+.mi-desc{font-size:.86rem;color:#6b4a33;font-weight:600}
+.mi-ex{font-family:'JetBrains Mono';font-size:.72rem;color:#8a6a4a;margin-top:3px}
+.mi-ex b{color:var(--ink);background:#ffe9c9;padding:1px 7px;border-radius:6px}
+.mi-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.mi-type{font-family:'Alfa Slab One';color:var(--ink);background:var(--amber);border:2px solid var(--ink);padding:4px 14px;border-radius:999px;font-size:.8rem}
+.try-btn{
+  background:var(--ink);color:var(--cream);border:none;border-radius:999px;font-weight:700;font-size:.72rem;
+  padding:8px 16px;transition:.18s;display:inline-flex;align-items:center;gap:6px;
+}
+.try-btn:hover{background:#c22f3a;transform:translateY(-2px)}
+@media(max-width:640px){.menu-item{grid-template-columns:1fr}.mi-right{flex-direction:row;align-items:center;justify-content:flex-start}}
+
+/* errores */
+#errores{background:linear-gradient(180deg,var(--bg),#2c1218 55%,var(--bg));border-top:1px solid var(--line)}
+#errores .k{color:var(--danger)} #errores h2{color:var(--cream)} #errores .sec-head p{color:var(--muted)}
+.err-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:900px){.err-grid{grid-template-columns:1fr}}
+.err-card{
+  background:linear-gradient(180deg,#33161d,#241014);border:1px solid rgba(255,77,77,.3);border-radius:18px;padding:22px;
+  display:flex;flex-direction:column;gap:12px;transition:.25s;
+}
+.err-card:hover{transform:translateY(-4px);border-color:var(--danger);box-shadow:0 18px 40px -14px rgba(255,77,77,.3)}
+.err-card .face{font-size:2.4rem}
+.err-card h4{font-family:'JetBrains Mono';color:var(--danger);font-size:.92rem;word-break:break-word}
+.err-card p{color:var(--muted);font-size:.86rem;flex:1}
+.err-card p b{color:var(--cream)}
+.err-card .btn{font-size:.8rem}
+
+/* reto */
+#reto{background:linear-gradient(180deg,var(--bg),#12241f 55%,var(--bg));border-top:1px solid var(--line)}
+#reto .k{color:var(--mint)} #reto h2{color:var(--cream)} #reto .sec-head p{color:var(--muted)}
+.quiz-shell{max-width:720px;margin:0 auto;background:var(--surface);border:1px solid rgba(122,229,130,.3);border-radius:22px;padding:clamp(20px,3vw,34px);box-shadow:0 24px 60px -20px rgba(0,0,0,.6)}
+.quiz-dots{display:flex;gap:8px;justify-content:center;margin-bottom:22px}
+.qdot{width:12px;height:12px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--line);transition:.3s}
+.qdot.now{background:var(--amber);border-color:var(--amber);transform:scale(1.25);box-shadow:0 0 10px rgba(255,179,71,.6)}
+.qdot.good{background:var(--mint);border-color:var(--mint)}
+.qdot.bad{background:var(--danger);border-color:var(--danger)}
+.q-text{font-size:clamp(1.05rem,2.4vw,1.3rem);font-weight:800;color:var(--cream);text-align:center;margin-bottom:20px;line-height:1.4}
+.q-text code{font-family:'JetBrains Mono';color:var(--amber);background:rgba(255,179,71,.1);padding:2px 8px;border-radius:8px;font-size:.88em}
+.q-opts{display:flex;flex-direction:column;gap:10px}
+.q-opt{
+  background:var(--surface2);border:1.5px solid var(--line);color:var(--text);border-radius:14px;padding:14px 18px;
+  font-weight:600;font-size:.92rem;text-align:left;transition:.18s;display:flex;gap:12px;align-items:center;
+}
+.q-opt .letter{flex:none;width:28px;height:28px;border-radius:9px;background:rgba(255,179,71,.12);color:var(--amber);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem}
+.q-opt:hover:not(:disabled){border-color:var(--amber);transform:translateX(6px)}
+.q-opt:disabled{cursor:default}
+.q-opt.good{border-color:var(--mint);background:rgba(122,229,130,.14);color:var(--mint)}
+.q-opt.good .letter{background:var(--mint);color:var(--ink)}
+.q-opt.bad{border-color:var(--danger);background:rgba(255,77,77,.12);color:var(--danger);animation:shakeB .4s}
+.q-opt.bad .letter{background:var(--danger);color:var(--cream)}
+.q-explain{
+  margin-top:16px;padding:14px 18px;border-radius:14px;font-size:.88rem;font-weight:600;display:none;animation:cardIn .3s;
+}
+.q-explain.show{display:block}
+.q-explain.good{background:rgba(122,229,130,.1);border:1px solid rgba(122,229,130,.4);color:var(--mint)}
+.q-explain.bad{background:rgba(255,77,77,.1);border:1px solid rgba(255,77,77,.4);color:#ffb3b3}
+.q-next{margin-top:16px;display:none}
+.q-next.show{display:block}
+.quiz-end{text-align:center;animation:cardIn .4s}
+.quiz-end .big{font-size:3.4rem;margin-bottom:8px}
+.quiz-end h3{font-family:'Alfa Slab One';font-size:1.7rem;color:var(--amber);margin-bottom:6px}
+.quiz-end .score{font-family:'JetBrains Mono';font-size:1.1rem;color:var(--mint);margin-bottom:14px}
+.quiz-end p{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+
+/* código final */
+#codigo{background:linear-gradient(180deg,var(--bg),#101826 60%,var(--bg));border-top:1px solid var(--line)}
+#codigo .k{color:var(--blue)} #codigo h2{color:var(--cream)} #codigo .sec-head p{color:var(--muted)}
+.code-shell{background:#0d1420;border:1px solid rgba(76,201,240,.3);border-radius:18px;overflow:hidden;box-shadow:0 24px 60px -20px rgba(76,201,240,.15)}
+.code-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid rgba(76,201,240,.2);background:rgba(76,201,240,.05)}
+.code-top .fname{font-family:'JetBrains Mono';font-size:.8rem;color:var(--blue);font-weight:700}
+.code-top .dots{display:flex;gap:6px;margin-right:6px}
+.code-top .dots i{width:11px;height:11px;border-radius:50%}
+.code-top .dots i:nth-child(1){background:var(--red)}.code-top .dots i:nth-child(2){background:var(--amber)}.code-top .dots i:nth-child(3){background:var(--mint)}
+.code-actions{margin-left:auto;display:flex;gap:8px}
+.code-actions .btn{width:auto;font-size:.72rem;padding:8px 14px;border-radius:10px}
+.code-shell pre{padding:20px;overflow-x:auto;font-family:'JetBrains Mono';font-size:clamp(.72rem,1.6vw,.86rem);line-height:1.8;color:var(--cream)}
+.c-kw{color:var(--magenta);font-weight:700}.c-cls{color:var(--amber)}.c-var{color:var(--blue)}.c-str{color:var(--mint)}.c-com{color:#7a6a58;font-style:italic}.c-num{color:#ff9f1c}.c-fn{color:#4cc9f0}
+
+footer{padding:36px clamp(14px,3vw,32px);border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.82rem}
+footer b{color:var(--amber);font-family:'Alfa Slab One';font-weight:400}
+footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
+
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+.cf{position:absolute;top:-20px;border-radius:3px;animation:cfFall linear forwards}
+@keyframes cfFall{to{transform:translateY(110vh) rotate(720deg);opacity:.6}}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ NAV ============ -->
+<nav id="nav">
+  <a class="brand" href="#escena">
+    <svg viewBox="0 0 32 32" fill="none"><path d="M4 22h24" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><path d="M6 22a10 10 0 0 1 20 0" fill="#ff9f1c" stroke="#ffb347" stroke-width="2"/><circle cx="16" cy="9" r="2.4" fill="#ff5a5f"/><path d="M9 26h14" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/></svg>
+    <span><b>Scanner Bistró</b><small>Java sin leer parrafadas</small></span>
+  </a>
+  <button id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+  <div id="navLinks">
+    <a href="#escena" class="active">La escena</a>
+    <a href="#anatomia">Anatomía</a>
+    <a href="#carta">La carta</a>
+    <a href="#errores">Errores</a>
+    <a href="#reto">El reto</a>
+    <a href="#codigo">Código</a>
+  </div>
+  <button id="soundBtn" aria-pressed="true" title="Silenciar todo">
+    <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    <svg id="soundOffIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="display:none"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="m16 9 6 6M22 9l-6 6"/></svg>
+    <span id="soundState">Sonido</span><span class="dot"></span>
+  </button>
+</nav>
+
+<!-- ============ ESCENA ============ -->
+<section id="escena">
+  <div class="glow g1"></div><div class="glow g2"></div>
+  <div class="hero-head reveal in">
+    <span class="eyebrow">Lección interactiva · Java</span>
+    <h1>Un <em>mesero</em> para tu teclado.</h1>
+    <p>Mira cómo <code>Scanner sc = new Scanner(System.in);</code> convierte lo que escribes en datos que tu programa cocina. Toca, escribe y provoca errores: aquí se aprende haciendo.</p>
+  </div>
+
+  <div class="hero-grid">
+    <!-- COLUMNA ESCENA -->
+    <div class="scene-col reveal in">
+      <div class="scene-card">
+        <div class="scene-top">
+          <span class="t">🍽️ LA ESCENA</span>
+          <span id="stateBadge" class="badge idle">Sin mesero</span>
+          <span class="count-chip">Comandas: <b id="orderCount">0</b></span>
+        </div>
+        <div id="sceneWrap" class="anno-on">
+          <svg id="sceneSvg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" aria-label="Restaurante interactivo: cliente, mesero y cocina">
+            <defs>
+              <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1d15"/><stop offset="1" stop-color="#201410"/></linearGradient>
+              <linearGradient id="gFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f2818"/><stop offset="1" stop-color="#2a1a10"/></linearGradient>
+              <linearGradient id="gNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1e3d"/><stop offset="1" stop-color="#1b3a66"/></linearGradient>
+              <radialGradient id="gLamp"><stop offset="0" stop-color="#ffcf7e" stop-opacity=".85"/><stop offset=".55" stop-color="#ffb347" stop-opacity=".3"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+              <radialGradient id="gKitchen"><stop offset="0" stop-color="#ffb347" stop-opacity=".9"/><stop offset="1" stop-color="#ff9f1c" stop-opacity="0"/></radialGradient>
+              <linearGradient id="gCone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf7e" stop-opacity=".3"/><stop offset="1" stop-color="#ffcf7e" stop-opacity="0"/></linearGradient>
+              <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="5" stdDeviation="5" flood-color="#000" flood-opacity=".35"/></filter>
+            </defs>
+
+            <rect width="960" height="432" fill="url(#gWall)"/>
+            <rect y="432" width="960" height="108" fill="url(#gFloor)"/>
+            <line x1="0" y1="432" x2="960" y2="432" stroke="#120b08" stroke-width="4"/>
+            <g stroke="#1c110a" stroke-width="2" opacity=".35">
+              <line x1="0" y1="470" x2="960" y2="470"/><line x1="0" y1="506" x2="960" y2="506"/>
+              <line x1="140" y1="432" x2="110" y2="540"/><line x1="480" y1="432" x2="480" y2="540"/><line x1="820" y1="432" x2="850" y2="540"/>
+            </g>
+
+            <!-- ventana nocturna -->
+            <g filter="url(#soft)">
+              <rect x="62" y="72" width="176" height="142" rx="14" fill="url(#gNight)" stroke="#6d4a30" stroke-width="8"/>
+              <line x1="150" y1="76" x2="150" y2="210" stroke="#6d4a30" stroke-width="6"/>
+              <line x1="66" y1="143" x2="234" y2="143" stroke="#6d4a30" stroke-width="6"/>
+              <circle cx="196" cy="108" r="26" fill="#fff3e0" opacity=".12"/>
+              <circle cx="196" cy="108" r="15" fill="#fff3e0"/>
+              <circle cx="188" cy="103" r="4" fill="#e8d5b8" opacity=".7"/>
+              <circle class="star" cx="96" cy="100" r="2.5" fill="#fff3e0"/>
+              <circle class="star s2" cx="122" cy="126" r="2" fill="#4cc9f0"/>
+              <circle class="star s3" cx="216" cy="180" r="2.2" fill="#fff3e0"/>
+            </g>
+
+            <!-- pizarra -->
+            <g filter="url(#soft)">
+              <rect x="392" y="84" width="158" height="112" rx="10" fill="#1d2b26" stroke="#6d4a30" stroke-width="6"/>
+              <text x="471" y="118" text-anchor="middle" font-family="Alfa Slab One" font-size="20" fill="#fff3e0">MENÚ</text>
+              <path d="M410 136 q20 -6 40 0 t40 0 t40 0" stroke="#7ae582" stroke-width="3" fill="none" opacity=".8"/>
+              <path d="M410 156 q24 6 48 0 t48 0" stroke="#4cc9f0" stroke-width="3" fill="none" opacity=".8"/>
+              <path d="M410 176 q18 -5 36 0 t36 0" stroke="#ff5da2" stroke-width="3" fill="none" opacity=".8"/>
+              <circle cx="522" cy="136" r="4" fill="#ffb347"/><circle cx="522" cy="156" r="4" fill="#ffb347"/>
+            </g>
+
+            <!-- lámparas -->
+            <g id="lamp1" transform="translate(330,0)">
+              <path class="lamp-cone" d="M-34 100 L34 100 L96 320 L-96 320 Z" fill="url(#gCone)"/>
+              <line x1="0" y1="0" x2="0" y2="64" stroke="#120b08" stroke-width="4"/>
+              <ellipse class="lamp-glow" cx="0" cy="118" rx="120" ry="58" fill="url(#gLamp)"/>
+              <path d="M-34 96 L34 96 L18 64 L-18 64 Z" fill="#e63946" stroke="#7f1d1d" stroke-width="3"/>
+              <circle class="bulb" cx="0" cy="102" r="9" fill="#ffdf9e"/>
+            </g>
+            <g id="lamp2" transform="translate(560,0)">
+              <path class="lamp-cone" d="M-34 100 L34 100 L96 320 L-96 320 Z" fill="url(#gCone)"/>
+              <line x1="0" y1="0" x2="0" y2="64" stroke="#120b08" stroke-width="4"/>
+              <ellipse class="lamp-glow" cx="0" cy="118" rx="120" ry="58" fill="url(#gLamp)"/>
+              <path d="M-34 96 L34 96 L18 64 L-18 64 Z" fill="#e63946" stroke="#7f1d1d" stroke-width="3"/>
+              <circle class="bulb" cx="0" cy="102" r="9" fill="#ffdf9e"/>
+            </g>
+
+            <!-- mesa + cliente -->
+            <g id="customerG" filter="url(#soft)">
+              <rect x="100" y="300" width="10" height="90" rx="4" fill="#7a4a26"/>
+              <rect x="104" y="380" width="62" height="10" rx="4" fill="#7a4a26"/>
+              <rect x="110" y="390" width="8" height="80" fill="#5a3a1e"/><rect x="152" y="390" width="8" height="80" fill="#5a3a1e"/>
+              <rect x="118" y="306" width="64" height="78" rx="20" fill="#2ec4b6" stroke="#157f76" stroke-width="3"/>
+              <rect x="166" y="330" width="56" height="15" rx="7.5" fill="#2ec4b6" stroke="#157f76" stroke-width="3"/>
+              <circle cx="150" cy="278" r="27" fill="#ffd9b3" stroke="#d9a06b" stroke-width="3"/>
+              <path d="M124 268 a27 27 0 0 1 50 -12 l-6 10 q-20 -10 -44 2 Z" fill="#4a2c1a"/>
+              <circle cx="157" cy="276" r="2.8" fill="#221510"/><circle cx="168" cy="276" r="2.8" fill="#221510"/>
+              <path d="M157 289 q8 6 15 0" stroke="#221510" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <rect x="222" y="378" width="14" height="94" fill="#7a4a26"/>
+              <rect x="148" y="360" width="168" height="18" rx="9" fill="#c98a4b" stroke="#8a5a2e" stroke-width="3"/>
+              <ellipse cx="252" cy="360" rx="26" ry="7" fill="#fff3e0" stroke="#d9c4a5" stroke-width="2"/>
+              <rect x="288" y="342" width="16" height="17" rx="3" fill="#4cc9f0" stroke="#1d7fa0" stroke-width="2"/>
+              <path d="M304 346 q8 4 0 9" stroke="#1d7fa0" stroke-width="2.5" fill="none"/>
+            </g>
+
+            <!-- cocina -->
+            <g id="kitchenG">
+              <rect x="726" y="126" width="190" height="36" rx="9" fill="#e63946" stroke="#7f1d1d" stroke-width="3" filter="url(#soft)"/>
+              <text x="821" y="151" text-anchor="middle" font-family="Alfa Slab One" font-size="19" fill="#fff3e0">COCINA</text>
+              <rect x="716" y="168" width="212" height="176" rx="12" fill="#1a0f0b" stroke="#6d4a30" stroke-width="8" filter="url(#soft)"/>
+              <rect class="kitchen-glow" x="726" y="178" width="192" height="156" rx="8" fill="url(#gKitchen)"/>
+              <g id="chefG">
+                <rect x="784" y="216" width="44" height="16" rx="6" fill="#fff3e0"/>
+                <circle cx="792" cy="214" r="9" fill="#fff3e0"/><circle cx="806" cy="210" r="10" fill="#fff3e0"/><circle cx="820" cy="214" r="9" fill="#fff3e0"/>
+                <circle cx="806" cy="252" r="20" fill="#ffd9b3" stroke="#d9a06b" stroke-width="3"/>
+                <circle cx="799" cy="250" r="2.5" fill="#221510"/><circle cx="813" cy="250" r="2.5" fill="#221510"/>
+                <path d="M799 261 q7 5 14 0" stroke="#221510" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                <rect x="782" y="272" width="48" height="62" rx="14" fill="#fff3e0" stroke="#d9c4a5" stroke-width="3"/>
+              </g>
+              <g id="steamG" stroke="#fff3e0" stroke-width="4" fill="none" stroke-linecap="round">
+                <path d="M880 306 q6 -10 0 -20 q-6 -10 0 -18"/>
+                <path d="M894 306 q-6 -10 0 -20 q6 -10 0 -18"/>
+                <path d="M906 308 q5 -9 0 -18"/>
+              </g>
+              <rect x="872" y="318" width="40" height="26" rx="7" fill="#33415c" stroke="#22304a" stroke-width="3"/>
+              <rect x="868" y="312" width="48" height="8" rx="4" fill="#4a5a7a"/>
+              <rect x="700" y="344" width="240" height="16" rx="8" fill="#c98a4b" stroke="#8a5a2e" stroke-width="3" filter="url(#soft)"/>
+              <g id="bellG">
+                <path d="M730 336 a12 12 0 0 1 24 0 Z" fill="#ffb347" stroke="#b97b1e" stroke-width="2.5"/>
+                <rect x="728" y="336" width="28" height="5" rx="2.5" fill="#b97b1e"/>
+                <circle cx="742" cy="322" r="3" fill="#b97b1e"/>
+              </g>
+              <rect x="712" y="252" width="10" height="46" rx="3" fill="#120b08"/>
+              <text x="821" y="384" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="14" fill="#c9b39c">tu programa (procesa los datos)</text>
+            </g>
+
+            <!-- enlace de escucha -->
+            <path id="linkPath" class="hide" d="M 196 292 Q 400 236 584 306" stroke="#7ae582" stroke-width="3" fill="none" opacity=".7"/>
+
+            <!-- mesero -->
+            <g id="waiter" style="transform:translate(1000px,0);opacity:0">
+              <g id="waiterFlip">
+                <g id="waiterBob" filter="url(#soft)">
+                  <rect id="legL" x="-15" y="428" width="11" height="42" rx="5" fill="#2f2a3a"/>
+                  <rect id="legR" x="4" y="428" width="11" height="42" rx="5" fill="#2f2a3a"/>
+                  <ellipse cx="-10" cy="470" rx="11" ry="5" fill="#120b08"/>
+                  <ellipse cx="10" cy="470" rx="11" ry="5" fill="#120b08"/>
+                  <rect x="-26" y="362" width="52" height="74" rx="16" fill="#fff3e0" stroke="#d9c4a5" stroke-width="3"/>
+                  <path d="M-26 372 q10 8 12 30 l0 30 q-8 4 -12 0 Z" fill="#2f2a3a"/>
+                  <path d="M26 372 q-10 8 -12 30 l0 30 q8 4 12 0 Z" fill="#2f2a3a"/>
+                  <rect x="-20" y="402" width="40" height="32" rx="6" fill="#f7e8d0" stroke="#d9c4a5" stroke-width="2"/>
+                  <path d="M-8 366 L0 372 L8 366 L8 376 L0 372 L-8 376 Z" fill="#ff5a5f"/>
+                  <rect x="18" y="380" width="12" height="42" rx="6" fill="#fff3e0" stroke="#d9c4a5" stroke-width="2.5"/>
+                  <g id="notepad">
+                    <rect x="-44" y="384" width="12" height="36" rx="6" fill="#fff3e0" stroke="#d9c4a5" stroke-width="2.5"/>
+                    <rect x="-60" y="396" width="27" height="34" rx="4" fill="#f7e8d0" stroke="#b97b1e" stroke-width="2.5"/>
+                    <line x1="-55" y1="405" x2="-38" y2="405" stroke="#b97b1e" stroke-width="2"/>
+                    <line x1="-55" y1="412" x2="-38" y2="412" stroke="#b97b1e" stroke-width="2"/>
+                    <line x1="-55" y1="419" x2="-44" y2="419" stroke="#b97b1e" stroke-width="2"/>
+                  </g>
+                  <circle cx="0" cy="336" r="24" fill="#ffd9b3" stroke="#d9a06b" stroke-width="3"/>
+                  <path d="M-24 330 a24 24 0 0 1 44 -12 l-5 9 q-18 -9 -39 3 Z" fill="#221510"/>
+                  <circle cx="-11" cy="334" r="2.7" fill="#221510"/><circle cx="-2" cy="334" r="2.7" fill="#221510"/>
+                  <path d="M-15 346 q7 5 14 0" stroke="#221510" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+                </g>
+              </g>
+              <g id="tagSc" class="hide">
+                <rect x="-23" y="286" width="46" height="23" rx="11.5" fill="#ffb347" stroke="#b97b1e" stroke-width="2"/>
+                <text x="0" y="302" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="14" fill="#221510">sc</text>
+              </g>
+              <text id="tagZ" class="hide" x="20" y="300" font-size="22">💤</text>
+              <text id="tagQ" class="hide" x="18" y="298" font-family="Alfa Slab One" font-size="24" fill="#ff5a5f">?!</text>
+            </g>
+          </svg>
+
+          <div id="bubble"><span class="bk">El cliente dice</span><span id="bubbleText"></span></div>
+          <div class="anno anno-customer"><b>System.in</b> · el cliente (tu teclado)</div>
+          <div class="anno anno-waiter"><b>sc</b> · el mesero (Scanner)</div>
+          <div class="anno anno-kitchen">tu programa · la cocina</div>
+          <div id="vignette"></div>
+        </div>
+        <div class="caption-bar">
+          <span id="capIcon">🍽️</span>
+          <span id="capText" aria-live="polite">La cocina no puede oír al cliente… <b>contrata un mesero</b> para empezar.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA CONTROLES -->
+    <div class="panel reveal in">
+      <div class="step-nav" id="stepNav" aria-label="Pasos de la escena">
+        <button class="step-dot active" data-step="1"><span class="sn">1</span>Contratar</button>
+        <button class="step-dot" data-step="2" disabled><span class="sn">2</span>Cliente</button>
+        <button class="step-dot" data-step="3" disabled><span class="sn">3</span>Método</button>
+        <button class="step-dot" data-step="4" disabled><span class="sn">4</span>Cocina</button>
+      </div>
+      <div class="card" id="stepCard1">
+        <h3><span class="n">1</span> Contrata al mesero</h3>
+        <button id="hireBtn" class="btn btn-primary">🤵 Contratar · <span class="mono">new Scanner</span></button>
+        <div class="import-row" id="importRow">
+          <div style="flex:1;min-width:0">
+            <span class="lbl">El uniforme (obligatorio)</span>
+            <code>import java.util.Scanner;</code>
+          </div>
+          <button id="importToggle" class="switch" aria-pressed="true" aria-label="Activar o desactivar el import"></button>
+        </div>
+        <div class="codeline" id="codeLine" aria-label="La línea de código se construye aquí">
+          <span class="placeholder" id="codePlaceholder">la línea aparecerá token a token…</span>
+          <button class="tok cls" data-target="waiter" title="La clase: el oficio de mesero">Scanner</button>
+          <button class="tok var" data-target="tag" title="El nombre del mesero">sc</button>
+          <span class="tok op">=</span>
+          <button class="tok kw" data-target="kitchen" title="Contratar: crear el objeto">new</button>
+          <button class="tok cls" data-target="waiter" title="El constructor del mesero">Scanner(</button>
+          <button class="tok src" data-target="customer" title="La fuente: la voz del cliente">System.in</button>
+          <span class="tok op">);</span>
+        </div>
+      </div>
+
+      <div class="card step-hidden" id="stepCard2">
+        <h3><span class="n">2</span> El cliente habla (tu teclado)</h3>
+        <div class="input-row">
+          <input id="clientInput" type="text" maxlength="60" value="25" placeholder="Escribe algo… y pulsa Enter" aria-label="Lo que dice el cliente">
+          <button id="diceBtn" title="Pedido aleatorio" aria-label="Pedido aleatorio">🎲</button>
+        </div>
+        <div class="type-guess">Parece un: <b id="typeGuess" class="int">int</b></div>
+        <div class="chips">
+          <button class="chip" data-v="25">25</button>
+          <button class="chip" data-v="3.14">3.14</button>
+          <button class="chip" data-v="Ana López">Ana López</button>
+          <button class="chip" data-v="true">true</button>
+          <button class="chip" data-v="pizza">pizza 🍕</button>
+        </div>
+        <button id="step2NextBtn" class="btn btn-primary step2-next">Elegir cómo escucha el mesero →</button>
+      </div>
+
+      <div class="card step-hidden" id="stepCard3">
+        <h3><span class="n">3</span> El mesero toma el pedido</h3>
+        <div class="methods">
+          <button class="mbtn" id="mInt" data-method="nextInt" disabled><span class="m">sc.nextInt()</span><span class="d">Pide un entero → int</span></button>
+          <button class="mbtn" id="mDouble" data-method="nextDouble" disabled><span class="m">sc.nextDouble()</span><span class="d">Pide un decimal → double</span></button>
+          <button class="mbtn" id="mLine" data-method="nextLine" disabled><span class="m">sc.nextLine()</span><span class="d">Anota toda la línea → String</span></button>
+          <button class="mbtn" id="mNext" data-method="next" disabled><span class="m">sc.next()</span><span class="d">Solo una palabra → String</span></button>
+          <button class="mbtn" id="mBool" data-method="nextBoolean" disabled><span class="m">sc.nextBoolean()</span><span class="d">Pide true / false → boolean</span></button>
+          <button class="mbtn" id="mHas" data-method="hasNextInt" disabled><span class="m">sc.hasNextInt()</span><span class="d">Solo mira, no toma → boolean</span></button>
+        </div>
+      </div>
+
+      <div class="card log-card step-hidden" id="stepCard4">
+        <h3><span class="n">4</span> Consola de la cocina <span class="live-dot"></span></h3>
+        <div id="log" aria-live="polite"></div>
+        <div class="rail-wrap">
+          <div class="rl">🎫 Comandas entregadas</div>
+          <div id="rail"></div>
+        </div>
+        <button id="step4AgainBtn" class="btn btn-ghost step4-back">← Hacer otro pedido</button>
+      </div>
+
+      <div class="card">
+        <div class="actions-row">
+          <button id="closeBtn" class="btn btn-danger step-hidden" disabled>💤 sc.close()</button>
+          <button id="demoBtn" class="btn btn-ghost">▶ Demo</button>
+          <button id="resetBtn" class="btn btn-ghost">↺ Reiniciar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANATOMÍA ============ -->
+<section id="anatomia" class="sec">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="k">🔍 Anatomía</span>
+      <h2>Toca cada pieza de la línea.</h2>
+      <p>Cada token tiene un papel en el restaurante. Púlsalo y descubre quién es quién.</p>
+    </div>
+    <div class="ana-line reveal" id="anaLine">
+      <button class="atok cls sel" data-tok="Scanner">Scanner</button>
+      <button class="atok var" data-tok="sc">sc</button>
+      <button class="atok op" data-tok="eq">=</button>
+      <button class="atok kw" data-tok="new">new Scanner(</button>
+      <button class="atok src" data-tok="in">System.in</button>
+      <button class="atok op" data-tok="end">);</button>
+    </div>
+    <div class="ana-card reveal" id="anaCard">
+      <div class="ana-icon" id="anaIcon">🧑‍🍳</div>
+      <div class="ana-body">
+        <span class="role" id="anaRole">CLASE</span>
+        <h4 id="anaTitle">El oficio de mesero</h4>
+        <p id="anaText">La herramienta que sabe escuchar y traducir pedidos. Vive en <code>java.util</code>: por eso necesitas el import (su uniforme).</p>
+      </div>
+      <div class="ana-see"><button class="btn btn-ghost" id="anaSee">Ver en la escena ↑</button></div>
+    </div>
+
+    <div class="ana-practice reveal" id="anaPractice">
+      <div class="prac-top">
+        <span class="t">🎟️ OTRA ESCENA · LA TAQUILLA DEL CINE</span>
+        <span class="prac-badge" id="pracBadge">Paso 1 / 5</span>
+      </div>
+
+      <div class="prac-stage" id="pracStage">
+        <svg viewBox="0 0 760 235" aria-label="Escena interactiva de una taquilla de cine">
+          <defs>
+            <radialGradient id="boothGlow" cx="50%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="#ffb347" stop-opacity=".42"/>
+              <stop offset="100%" stop-color="#ffb347" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="cineBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1c1220"/>
+              <stop offset="100%" stop-color="#120c10"/>
+            </linearGradient>
+          </defs>
+          <!-- fondo cine -->
+          <rect width="760" height="235" fill="url(#cineBg)"/>
+          <rect y="196" width="760" height="39" fill="#231713"/>
+          <line x1="0" y1="196" x2="760" y2="196" stroke="#3c281e" stroke-width="2"/>
+          <!-- marquesina -->
+          <rect x="330" y="14" width="230" height="28" rx="7" fill="#2a161b" stroke="#ff5a5f" stroke-width="2"/>
+          <text x="445" y="33" text-anchor="middle" fill="#ffb347" font-family="Alfa Slab One,serif" font-size="13" letter-spacing="2">CINE · TAQUILLA</text>
+
+          <!-- luz interior de taquilla (se enciende al contratar con new) -->
+          <ellipse class="booth-glow" cx="445" cy="118" rx="145" ry="92" fill="url(#boothGlow)"/>
+
+          <!-- cabina de taquilla -->
+          <rect x="355" y="48" width="180" height="148" rx="10" fill="#261a16" stroke="#5c3d2e" stroke-width="3"/>
+          <rect x="373" y="66" width="144" height="82" rx="6" fill="#131924" stroke="#4cc9f0" stroke-opacity=".35" stroke-width="2"/>
+          <!-- mostrador -->
+          <rect x="345" y="148" width="200" height="14" rx="4" fill="#6b4226" stroke="#ffb347" stroke-opacity=".35"/>
+
+          <!-- silueta vacía del oficio (aparece al elegir Scanner) -->
+          <g id="pGhost">
+            <circle cx="445" cy="98" r="16" fill="none" stroke="#ffb347" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M418 144 c4-22 50-22 54 0" fill="none" stroke="#ffb347" stroke-width="2" stroke-dasharray="4 4"/>
+          </g>
+
+          <!-- taquillero real (cobra vida con new Scanner) -->
+          <g id="pClerk">
+            <path d="M416 147 c3-25 55-25 58 0 Z" fill="#e63946"/>
+            <rect x="438" y="122" width="14" height="25" fill="#fff3e0"/>
+            <polygon points="445,127 439,123 439,131" fill="#1b1210"/>
+            <polygon points="445,127 451,123 451,131" fill="#1b1210"/>
+            <circle cx="445" cy="99" r="17" fill="#f6c79c"/>
+            <path d="M428 96 c2-14 32-14 34 0 c-6-5-28-5-34 0 Z" fill="#2b1b17"/>
+            <circle cx="439" cy="98" r="2.2" fill="#1b1210"/>
+            <circle cx="451" cy="98" r="2.2" fill="#1b1210"/>
+            <path d="M439 106 q6 5 12 0" fill="none" stroke="#1b1210" stroke-width="2" stroke-linecap="round"/>
+          </g>
+
+          <!-- gafete con el nombre elegido -->
+          <g id="pTagG">
+            <rect x="401" y="166" width="88" height="22" rx="6" fill="#0d1420" stroke="#4cc9f0" stroke-width="1.8"/>
+            <text id="pTagTxt" x="445" y="181" text-anchor="middle" fill="#4cc9f0" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">taquillero</text>
+          </g>
+
+          <!-- cliente esperando afuera (System.in) -->
+          <g id="pClient">
+            <path d="M135 196 c4-44 46-44 50 0 Z" fill="#2ec4b6"/>
+            <circle cx="160" cy="134" r="18" fill="#f3be93"/>
+            <path d="M142 130 c3-16 33-16 36 0 c-8-6-28-6-36 0 Z" fill="#3a231c"/>
+            <circle cx="166" cy="133" r="2.2" fill="#1b1210"/>
+            <path d="M161 142 q5 4 9 0" fill="none" stroke="#1b1210" stroke-width="2" stroke-linecap="round"/>
+            <text x="160" y="218" text-anchor="middle" fill="#7ae582" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">CLIENTE</text>
+          </g>
+
+          <!-- globo del cliente pidiendo 3 boletos (Paso 5) -->
+          <g id="pSpeech">
+            <rect x="172" y="56" width="128" height="44" rx="12" fill="#fff3e0" stroke="#1b1210" stroke-width="2.5"/>
+            <polygon points="184,100 198,100 182,114" fill="#fff3e0" stroke="#1b1210" stroke-width="2"/>
+            <text x="236" y="75" text-anchor="middle" fill="#a05a2c" font-family="Outfit,sans-serif" font-size="10" font-weight="800">VOZ DEL CLIENTE</text>
+            <text x="236" y="92" text-anchor="middle" fill="#1b1210" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">« 3 » boletos</text>
+          </g>
+
+          <!-- onda de voz conectando Cliente -> Taquilla (System.in) -->
+          <path id="pWave" d="M192 136 Q 280 112 368 124" fill="none" stroke="#7ae582" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- error visual si elige System.out (flecha hacia afuera / pantalla) -->
+          <g id="pOutErr">
+            <path d="M538 118 L632 118" stroke="#ff4d4d" stroke-width="3.5" stroke-dasharray="6 5"/>
+            <polygon points="632,112 645,118 632,124" fill="#ff4d4d"/>
+            <rect x="650" y="96" width="84" height="44" rx="8" fill="#2a1215" stroke="#ff4d4d" stroke-width="2"/>
+            <text x="692" y="116" text-anchor="middle" fill="#ffb3b3" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">System.out</text>
+            <text x="692" y="131" text-anchor="middle" fill="#ff5a5f" font-family="Outfit,sans-serif" font-size="9" font-weight="700">¡Eso es salida!</text>
+          </g>
+
+          <!-- boleto emitido al completar Paso 5 -->
+          <g id="pTicket">
+            <rect x="572" y="92" width="142" height="56" rx="9" fill="#f7e8d0" stroke="#ff9f1c" stroke-width="2.5" stroke-dasharray="5 3"/>
+            <text x="643" y="115" text-anchor="middle" fill="#221510" font-family="Alfa Slab One,serif" font-size="12">🎟️ BOLETOS: 3</text>
+            <text x="643" y="135" text-anchor="middle" fill="#8a4b14" font-family="JetBrains Mono,monospace" font-size="10" font-weight="700">int boletos = 3;</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="prac-body">
+        <div class="prac-codebar" id="pracCodebar">
+          <span class="pchip active" id="pc0">¿oficio?</span>
+          <span class="pchip" id="pc1">¿nombre?</span>
+          <span class="pop">=</span>
+          <span class="pchip" id="pc2">¿contratar?</span>
+          <span class="pop">(</span>
+          <span class="pchip" id="pc3">¿fuente?</span>
+          <span class="pop">);</span>
+          <div class="prac-line2" id="pracLine2">
+            <span class="pop">int boletos =</span>
+            <span class="pchip filled c-var" id="pcVarEcho">taquillero</span>
+            <span class="pop">.</span>
+            <span class="pchip" id="pc4">¿método?</span>
+            <span class="pop">;</span>
+          </div>
+        </div>
+
+        <div class="prac-prompt">
+          <div class="prac-q" id="pracQ"><b>Paso 1:</b> ¿Qué tipo de especialista necesitas en la taquilla?</div>
+        </div>
+
+        <div class="prac-choices" id="pracChoices"></div>
+
+        <div class="prac-fb" id="pracFb">
+          <span>👀 Elige una ficha y observa qué cambia en la taquilla.</span>
+        </div>
+
+        <div class="prac-code-wrap" id="pracCodeWrap">
+          <div class="code-shell">
+            <div class="code-top">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="fname">TaquillaCine.java</span>
+              <div class="code-actions">
+                <button class="btn btn-ghost" id="pracCopyBtn">📋 Copiar</button>
+              </div>
+            </div>
+            <pre id="pracCodePre"></pre>
+          </div>
+        </div>
+
+        <div class="prac-foot">
+          <button class="btn btn-ghost" id="pracReset">↺ Volver a empezar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CARTA ============ -->
+<section id="carta" class="sec light">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="k">📜 La carta</span>
+      <h2>Cada método es una pregunta distinta.</h2>
+      <p>El mesero <b>sc</b> sabe pedir de muchas formas. Elige un plato y pruébalo en la escena real.</p>
+    </div>
+    <div class="menu-board reveal" id="menuBoard"></div>
+  </div>
+</section>
+
+<!-- ============ ERRORES ============ -->
+<section id="errores" class="sec">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="k">🚨 Errores</span>
+      <h2>Cuando el mesero se confunde.</h2>
+      <p>Los errores también se aprenden viéndolos. Provócalos en la escena y mira qué pasa.</p>
+    </div>
+    <div class="err-grid">
+      <div class="err-card reveal">
+        <div class="face">🤯</div>
+        <h4>InputMismatchException</h4>
+        <p>El cliente dice <b>«pizza»</b> pero pediste <b>sc.nextInt()</b>. El mesero esperaba un número y no sabe qué anotar.</p>
+        <button class="btn btn-danger" id="errMismatchBtn">🍕 Provocar el error</button>
+      </div>
+      <div class="err-card reveal">
+        <div class="face">👻</div>
+        <h4>cannot find symbol: Scanner</h4>
+        <p>Sin <b>import java.util.Scanner;</b> el mesero llega sin uniforme: Java ni siquiera sabe qué es un Scanner. Error de compilación.</p>
+        <button class="btn btn-danger" id="errImportBtn">🚫 Quitar el uniforme</button>
+      </div>
+      <div class="err-card reveal">
+        <div class="face">💤</div>
+        <h4>IllegalStateException</h4>
+        <p>Hiciste <b>sc.close()</b> y el mesero ya descansa. Insistir con <b>sc.nextInt()</b> es despertarlo a gritos: excepción.</p>
+        <button class="btn btn-danger" id="errClosedBtn">😴 Insistir tras cerrar</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RETO ============ -->
+<section id="reto" class="sec">
+  <div class="sec-inner">
+    <div class="sec-head reveal" style="text-align:center">
+      <span class="k">🧠 El reto</span>
+      <h2>¿Puedes razonar con la analogía?</h2>
+      <p style="margin-left:auto;margin-right:auto">5 preguntas, cero párrafos. Si entiendes el restaurante, entiendes el código.</p>
+    </div>
+    <div class="quiz-shell reveal" id="quizBox"></div>
+  </div>
+</section>
+
+<!-- ============ CÓDIGO ============ -->
+<section id="codigo" class="sec">
+  <div class="sec-inner">
+    <div class="sec-head reveal">
+      <span class="k">⌨️ El código real</span>
+      <h2>Todo lo que viste, en Java.</h2>
+      <p>El mismo restaurante, escrito en el lenguaje. Cópialo y ejecútalo: ya sabes qué hace cada línea.</p>
+    </div>
+    <div class="code-shell reveal">
+      <div class="code-top">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span class="fname">Restaurante.java</span>
+        <div class="code-actions">
+          <button class="btn btn-ghost" id="copyBtn">📋 Copiar</button>
+          <button class="btn btn-primary" id="dlBtn">⬇ Descargar .java</button>
+        </div>
+      </div>
+<pre id="finalCode"><span class="c-kw">import</span> <span class="c-cls">java.util.Scanner</span>; <span class="c-com">// El uniforme del mesero (sin esto, Java no lo conoce)</span>
+
+<span class="c-kw">public class</span> <span class="c-cls">Restaurante</span> {
+    <span class="c-kw">public static void</span> <span class="c-fn">main</span>(<span class="c-cls">String</span>[] args) {
+        <span class="c-com">// Contrata al mesero "sc" para escuchar al cliente (teclado)</span>
+        <span class="c-cls">Scanner</span> <span class="c-var">sc</span> = <span class="c-kw">new</span> <span class="c-cls">Scanner</span>(<span class="c-cls">System</span>.<span class="c-var">in</span>);
+
+        <span class="c-cls">System</span>.out.<span class="c-fn">print</span>(<span class="c-str">"¿Cuál es tu edad? "</span>);
+        <span class="c-kw">int</span> <span class="c-var">edad</span> = <span class="c-var">sc</span>.<span class="c-fn">nextInt</span>();      <span class="c-com">// El mesero anota un entero</span>
+
+        <span class="c-var">sc</span>.<span class="c-fn">nextLine</span>();                <span class="c-com">// Limpia el salto de línea pendiente</span>
+
+        <span class="c-cls">System</span>.out.<span class="c-fn">print</span>(<span class="c-str">"¿Cómo te llamas? "</span>);
+        <span class="c-cls">String</span> <span class="c-var">nombre</span> = <span class="c-var">sc</span>.<span class="c-fn">nextLine</span>(); <span class="c-com">// Anota toda la línea</span>
+
+        <span class="c-cls">System</span>.out.<span class="c-fn">println</span>(<span class="c-str">"Hola "</span> + <span class="c-var">nombre</span> + <span class="c-str">", tienes "</span> + <span class="c-var">edad</span> + <span class="c-str">" años."</span>);
+
+        <span class="c-var">sc</span>.<span class="c-fn">close</span>(); <span class="c-com">// El mesero descansa: ya no tomará más pedidos</span>
+    }
+}</pre>
+    </div>
+  </div>
+</section>
+
+<div id="confetti"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================= ESTADO ================= */
+const S = {
+  hired:false, closed:false, busy:false, demo:false,
+  importOn:true, speed:1, sound:true, orders:0,
+  wx:1000, gen:0, pauses:new Set(), stepInt:null, lastMethod:'nextLine'
+};
+
+function pause(ms){
+  return new Promise(res=>{
+    const rec = {};
+    rec.id = setTimeout(()=>{ S.pauses.delete(rec); res(true); }, ms);
+    rec.res = res;
+    S.pauses.add(rec);
+  });
+}
+function clearPauses(){ S.pauses.forEach(r=>{ clearTimeout(r.id); r.res(false); }); S.pauses.clear(); }
+const alive = g => g === S.gen;
+
+/* ================= AUDIO ================= */
+const AU = {
+  ctx:null, master:null,
+  init(){
+    if(this.ctx) return;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return;
+    this.ctx = new C();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = S.sound ? 0.9 : 0;
+    this.master.connect(this.ctx.destination);
+    this.amb();
+  },
+  setOn(v){ if(this.master) this.master.gain.setTargetAtTime(v?0.9:0, this.ctx.currentTime, .05); },
+  amb(){
+    const g=this.ctx.createGain(); g.gain.value=.04;
+    const f=this.ctx.createBiquadFilter(); f.type='lowpass'; f.frequency.value=420;
+    [110,164.81,220].forEach((fr,i)=>{ const o=this.ctx.createOscillator(); o.type='triangle'; o.frequency.value=fr; o.detune.value=(i-1)*6; o.connect(f); o.start(); });
+    f.connect(g); g.connect(this.master);
+    const l=this.ctx.createOscillator(); l.frequency.value=.08;
+    const lg=this.ctx.createGain(); lg.gain.value=.018;
+    l.connect(lg); lg.connect(g.gain); l.start();
+  },
+  tone(fr,dur,type='sine',vol=.2,slide=0){
+    if(!this.ctx || !S.sound) return;
+    const t=this.ctx.currentTime, o=this.ctx.createOscillator(), g=this.ctx.createGain();
+    o.type=type; o.frequency.setValueAtTime(fr,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,fr+slide), t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t+dur+.03);
+  },
+  noise(dur=.12,vol=.12,fq=1800){
+    if(!this.ctx || !S.sound) return;
+    const t=this.ctx.currentTime, len=Math.floor(this.ctx.sampleRate*dur);
+    const buf=this.ctx.createBuffer(1,len,this.ctx.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=this.ctx.createBufferSource(); src.buffer=buf;
+    const bp=this.ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=fq; bp.Q.value=1.2;
+    const g=this.ctx.createGain(); g.gain.value=vol;
+    src.connect(bp); bp.connect(g); g.connect(this.master); src.start(t);
+  },
+  pop(){ this.tone(640,.08,'sine',.16,320); },
+  hire(){ this.tone(392,.12,'triangle',.2); setTimeout(()=>this.tone(523.25,.2,'triangle',.2),110); },
+  step(){ this.noise(.05,.045,900); },
+  paper(){ this.noise(.14,.12,2400); },
+  bell(){ this.tone(1567.98,.7,'sine',.2); this.tone(2093,.5,'sine',.1); setTimeout(()=>this.tone(1567.98,.6,'sine',.14),180); },
+  err(){ this.tone(170,.3,'square',.14,-70); },
+  ok(){ [523.25,659.25,783.99].forEach((f,i)=>setTimeout(()=>this.tone(f,.16,'triangle',.17),i*90)); },
+  close(){ this.tone(392,.15,'triangle',.15); setTimeout(()=>this.tone(261.63,.28,'triangle',.15),140); },
+  blip(){ this.tone(880,.09,'sine',.11); }
+};
+document.addEventListener('pointerdown', ()=>{ AU.init(); if(AU.ctx && AU.ctx.state==='suspended') AU.ctx.resume(); });
+document.addEventListener('keydown', ()=>{ AU.init(); if(AU.ctx && AU.ctx.state==='suspended') AU.ctx.resume(); }, {once:true});
+
+/* ================= ESCENA ================= */
+const waiter=$('#waiter'), waiterFlip=$('#waiterFlip'), bubble=$('#bubble'), bubbleText=$('#bubbleText'),
+      linkPath=$('#linkPath'), kitchenG=$('#kitchenG'), sceneWrap=$('#sceneWrap'),
+      tagSc=$('#tagSc'), tagZ=$('#tagZ'), tagQ=$('#tagQ'), vignette=$('#vignette');
+
+function setWx(x){ S.wx=x; waiter.style.setProperty('--wx', x+'px'); waiter.style.transform=`translate(${x}px,0)`; }
+function face(dir){ waiterFlip.style.transform = dir==='right' ? 'scaleX(-1)' : 'scaleX(1)'; }
+function startSteps(){ stopSteps(); if(!reduced) S.stepInt=setInterval(()=>AU.step(), 175/S.speed); }
+function stopSteps(){ if(S.stepInt){ clearInterval(S.stepInt); S.stepInt=null; } }
+
+async function walk(x,dur){
+  const dir = x < S.wx ? 'left' : 'right';
+  face(dir);
+  waiter.classList.add('walking');
+  waiter.style.transitionDuration = (dur/S.speed)+'ms';
+  setWx(x);
+  startSteps();
+  const ok = await pause(dur/S.speed + 40);
+  stopSteps();
+  waiter.classList.remove('walking');
+  return ok;
+}
+function showBubble(text, kind){
+  bubbleText.textContent = text;
+  bubble.classList.remove('err');
+  if(kind==='err') bubble.classList.add('err');
+  bubble.querySelector('.bk').textContent = kind==='err' ? '¡El mesero no entiende!' : 'El cliente dice';
+  bubble.classList.add('show');
+}
+function hideBubble(){ bubble.classList.remove('show','err'); }
+function flash(color){ vignette.className=''; void vignette.offsetWidth; vignette.classList.add(color); }
+function shakeWaiter(){ waiter.classList.remove('shake'); void waiter.getBoundingClientRect(); waiter.classList.add('shake'); setTimeout(()=>waiter.classList.remove('shake'),550); }
+function pulseEl(el){ if(!el) return; el.classList.remove('pulse-target'); void el.getBoundingClientRect(); el.classList.add('pulse-target'); setTimeout(()=>el.classList.remove('pulse-target'),3000); }
+function cook(){ kitchenG.classList.add('cooking'); setTimeout(()=>kitchenG.classList.remove('cooking'), 1400/S.speed); }
+function ticketFly(value,type){
+  const t=document.createElement('div');
+  t.className='ticket-fly'; t.textContent=`${value} · ${type}`;
+  sceneWrap.appendChild(t);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.add('go')));
+  setTimeout(()=>t.remove(), 900/S.speed);
+}
+function caption(icon,html){ $('#capIcon').textContent=icon; $('#capIcon').style.animation='none'; void $('#capIcon').offsetWidth; $('#capIcon').style.animation=''; $('#capText').innerHTML=html; }
+function badge(state){
+  const b=$('#stateBadge');
+  const map={idle:['idle','Sin mesero'],live:['live','Escuchando'],busy:['busy','Tomando pedido'],closed:['closed','Cerrado']};
+  b.className='badge '+map[state][0]; b.textContent=map[state][1];
+}
+
+/* ================= LOG ================= */
+const logEl=$('#log');
+function log(kind,text){
+  const pre={code:'›',ok:'✓',err:'✗',info:'ℹ',out:'→'}[kind]||'·';
+  const ln=document.createElement('div'); ln.className='ln '+kind;
+  const p=document.createElement('span'); p.className='p'; p.textContent=pre;
+  const tx=document.createElement('span'); tx.className='wordbreak'; tx.textContent=text;
+  ln.append(p,tx); logEl.appendChild(ln);
+  while(logEl.children.length>50) logEl.firstChild.remove();
+  logEl.scrollTop=logEl.scrollHeight;
+}
+function addRail(value,type,method){
+  const t=document.createElement('div'); t.className='ticket'; t.title=`${value} (${type}) vía ${method}()`;
+  t.innerHTML=`<div class="v"></div><div class="t">${type}</div><div class="m">${method}()</div>`;
+  t.querySelector('.v').textContent=value;
+  const rail=$('#rail'); rail.prepend(t);
+  while(rail.children.length>6) rail.lastChild.remove();
+}
+
+/* ================= MÉTODOS ================= */
+const trunc = s => s.length>16 ? s.slice(0,15)+'…' : s;
+const METHODS = {
+  nextInt:{
+    decl:'int edad', type:'int',
+    parse(v){
+      if(!/^[+-]?\d+$/.test(v)) return {ok:false, exc:'InputMismatchException', msg:`esperaba un entero y el cliente dijo «${trunc(v)}»`, cap:'El mesero esperaba un <b>número entero</b>. Prueba con <code>25</code>.'};
+      const n=parseInt(v,10);
+      if(n>2147483647||n<-2147483648) return {ok:false, exc:'InputMismatchException', msg:'ese número no cabe en un int (máx 2147483647)', cap:'Ese número es demasiado grande para un <code>int</code>.'};
+      return {ok:true, show:String(n)};
+    },
+    out:p=>`System.out.println → "Tienes ${p.show} años."`
+  },
+  nextDouble:{
+    decl:'double precio', type:'double',
+    parse(v){
+      if(v.includes(',')) return {ok:false, exc:'InputMismatchException', msg:'Java usa punto decimal: escribe 3.14, no 3,14', cap:'En Java el decimal lleva <b>punto</b>: prueba <code>3.14</code>.'};
+      if(!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(v)) return {ok:false, exc:'InputMismatchException', msg:`esperaba un decimal y el cliente dijo «${trunc(v)}»`, cap:'El mesero esperaba un <b>decimal</b>. Prueba <code>3.14</code>.'};
+      return {ok:true, show:String(parseFloat(v))};
+    },
+    out:p=>`System.out.println → "Total: $${p.show}"`
+  },
+  nextLine:{
+    decl:'String nombre', type:'String',
+    parse:v=>({ok:true, show:v}),
+    out:p=>`System.out.println → "Hola, ${trunc(p.show)} 👋"`
+  },
+  next:{
+    decl:'String palabra', type:'String',
+    parse:v=>({ok:true, show:v.split(/\s+/)[0]}),
+    out:p=>`System.out.println → "Primera palabra: ${p.show}"`
+  },
+  nextBoolean:{
+    decl:'boolean activo', type:'boolean',
+    parse(v){
+      if(!/^(true|false)$/i.test(v)) return {ok:false, exc:'InputMismatchException', msg:`esperaba true/false y el cliente dijo «${trunc(v)}»`, cap:'El mesero solo entiende <code>true</code> o <code>false</code>.'};
+      return {ok:true, show:v.toLowerCase()};
+    },
+    out:p=>`System.out.println → "activo = ${p.show}"`
+  }
+};
+
+/* ================= SINCRONIZAR UI ================= */
+const hireBtn=$('#hireBtn'), closeBtn=$('#closeBtn'), demoBtn=$('#demoBtn');
+const mBtns=$$('.mbtn');
+const stepCards=[$('#stepCard1'),$('#stepCard2'),$('#stepCard3'),$('#stepCard4')];
+const stepDots=$$('#stepNav .step-dot');
+const step2NextBtn=$('#step2NextBtn');
+const step4AgainBtn=$('#step4AgainBtn');
+let uiStep=1, maxStep=1;
+function setUiStep(n, resetMax=false){
+  uiStep=n;
+  if(resetMax) maxStep=n;
+  else if(n>maxStep) maxStep=n;
+  stepCards.forEach((c,i)=>{
+    const show=(i+1)===uiStep;
+    c.classList.toggle('step-hidden', !show);
+    if(show){ c.classList.remove('step-reveal'); void c.offsetWidth; c.classList.add('step-reveal'); }
+  });
+  stepDots.forEach((d,i)=>{
+    const s=i+1;
+    d.classList.toggle('active', s===uiStep);
+    d.classList.toggle('done', s<maxStep || (maxStep===4 && s===4));
+    d.disabled = s>maxStep;
+  });
+  closeBtn.classList.toggle('step-hidden', maxStep<4);
+}
+function goStep(n){ setUiStep(n, false); }
+stepDots.forEach(d=>d.addEventListener('click', ()=>{
+  const s=parseInt(d.dataset.step,10);
+  if(s<=maxStep){ setUiStep(s,false); AU.blip(); }
+}));
+function syncButtons(){
+  hireBtn.disabled = S.busy || (S.hired && !S.closed);
+  hireBtn.innerHTML = S.closed ? '🤵 Contratar otro mesero (reiniciar)'
+    : (S.hired ? '✓ sc está escuchando' : '🤵 Contratar · <span class="mono">new Scanner</span>');
+  mBtns.forEach(b=>{
+    b.disabled = !S.hired || S.busy;
+    b.classList.toggle('warn', S.closed);
+  });
+  closeBtn.disabled = !S.hired || S.closed || S.busy;
+  demoBtn.disabled = S.busy || S.demo;
+  demoBtn.textContent = S.demo ? '⏳ Demo…' : '▶ Demo';
+}
+
+/* ================= FLUJOS ================= */
+async function hire(){
+  if(S.busy || (S.hired && !S.closed)) return;
+  const g=S.gen;
+  S.busy=true; syncButtons(); badge('busy');
+
+  if(!S.importOn){
+    AU.err(); flash('amber');
+    log('err','error: cannot find symbol → class Scanner');
+    log('info','Falta el uniforme: activa import java.util.Scanner;');
+    caption('⚠️','Sin el <b>import</b>, Java no conoce al mesero. Activa el uniforme arriba.');
+    $('#importRow').classList.add('flash'); setTimeout(()=>$('#importRow').classList.remove('flash'),1700);
+    waiter.classList.add('ghost'); waiter.style.opacity='.35';
+    waiter.style.transitionDuration=(500/S.speed)+'ms'; setWx(880);
+    const ok=await pause(1000/S.speed); if(!ok||!alive(g)) return;
+    shakeWaiter();
+    const ok2=await pause(600/S.speed); if(!ok2||!alive(g)) return;
+    waiter.style.opacity='0'; setWx(1000); waiter.classList.remove('ghost');
+    S.busy=false; badge('idle'); syncButtons();
+    return;
+  }
+
+  caption('📝','Contratando: <code>new Scanner(System.in)</code>…');
+  AU.hire();
+  $('#codePlaceholder').style.display='none';
+  waiter.classList.remove('ghost','closed'); waiter.style.opacity='1';
+  walk(600,1100);
+  const toks=$$('#codeLine .tok');
+  for(let i=0;i<toks.length;i++){
+    const ok=await pause(230/S.speed); if(!ok||!alive(g)) return;
+    toks[i].classList.add('on'); AU.pop();
+  }
+  const ok=await pause(200/S.speed); if(!ok||!alive(g)) return;
+  S.hired=true; S.closed=false; S.busy=false;
+  tagSc.classList.remove('hide'); tagZ.classList.add('hide');
+  linkPath.classList.remove('hide');
+  badge('live');
+  log('ok','Mesero contratado: Scanner sc = new Scanner(System.in);');
+  caption('👂','<code>sc</code> ya escucha al cliente. <b>Paso 2:</b> decide qué dice el cliente.');
+  syncButtons();
+  if(!S.demo){
+    const okNext=await pause(650/S.speed);
+    if(okNext && alive(g) && uiStep===1) goStep(2);
+  }else{
+    goStep(2);
+  }
+}
+
+async function order(m){
+  if(S.busy) return;
+  const g=S.gen;
+  if(!S.hired){
+    hireBtn.classList.add('shake'); setTimeout(()=>hireBtn.classList.remove('shake'),450);
+    caption('🤵','Primero <b>contrata al mesero</b> (paso 1).'); AU.blip(); return;
+  }
+  if(S.closed){
+    AU.err(); shakeWaiter();
+    log('code',`sc.${m}();`);
+    log('err','IllegalStateException: Scanner closed — el mesero ya descansa.');
+    caption('💤','El mesero está cerrado. <b>Contrata otro</b> para seguir.');
+    return;
+  }
+  const raw=$('#clientInput').value, val=raw.trim();
+  if(m!=='hasNextInt' && !val){
+    $('#clientInput').focus();
+    $('#clientInput').style.borderColor='var(--danger)';
+    setTimeout(()=>$('#clientInput').style.borderColor='',900);
+    caption('🗣️','El cliente no ha dicho nada. <b>Escribe algo</b> en el paso 2.'); AU.blip(); return;
+  }
+  S.lastMethod=m; S.busy=true; goStep(4); syncButtons(); badge('busy'); hideBubble();
+  caption('🚶',`<code>sc.${m}()</code> → el mesero va a la mesa…`);
+  let ok=await walk(340,900); if(!ok||!alive(g)) return;
+  showBubble(val||'(silencio)','say'); AU.paper();
+  waiter.classList.add('writing');
+  ok=await pause(560/S.speed); if(!ok||!alive(g)) return;
+  waiter.classList.remove('writing');
+
+  if(m==='hasNextInt'){
+    const first=val.split(/\s+/)[0]||'';
+    const is=/^[+-]?\d+$/.test(first) && Math.abs(parseInt(first,10))<=2147483647;
+    ok=await walk(600,900); if(!ok||!alive(g)) return;
+    log('code','boolean hay = sc.hasNextInt();');
+    log(is?'ok':'info',`hasNextInt() → ${is} (solo mira, no toma el pedido)`);
+    caption(is?'👀':'🙈', is?'Hay un <b>entero</b> esperando en la mesa. No lo tomó: solo miró.':'Lo primero en la mesa <b>no es un entero</b>.');
+    AU.blip(); finish(); return;
+  }
+
+  const M=METHODS[m], parsed=M.parse(val);
+  if(!parsed.ok){
+    AU.err(); flash('red');
+    showBubble(`«${trunc(val)}» ✗ ${parsed.exc}`,'err');
+    tagQ.classList.remove('hide');
+    log('code',`${M.decl} = sc.${m}();`);
+    log('err',`${parsed.exc}: ${parsed.msg}`);
+    caption('🤯',parsed.cap);
+    ok=await pause(800/S.speed); if(!ok||!alive(g)) return;
+    tagQ.classList.add('hide');
+    ok=await walk(600,900); if(!ok||!alive(g)) return;
+    finish(); return;
+  }
+
+  ticketFly(trunc(parsed.show),M.type);
+  ok=await walk(600,900); if(!ok||!alive(g)) return;
+  cook(); AU.bell();
+  addRail(trunc(parsed.show),M.type,m);
+  S.orders++; $('#orderCount').textContent=S.orders;
+  log('code',`${M.decl} = sc.${m}();`);
+  log('ok',`El mesero anotó: ${parsed.show} (${M.type})`);
+  log('out',M.out(parsed));
+  caption('🔔',`¡Pedido entregado! La cocina recibió <b>${trunc(parsed.show)}</b> (${M.type}).`);
+  finish();
+}
+function finish(){ S.busy=false; badge(S.closed?'closed':'live'); syncButtons(); }
+
+function closeScanner(){
+  if(S.busy || !S.hired) return;
+  if(S.closed){ log('info','sc ya está cerrado.'); return; }
+  S.closed=true;
+  linkPath.classList.add('hide'); tagZ.classList.remove('hide');
+  waiter.classList.add('closed');
+  badge('closed'); AU.close();
+  log('code','sc.close();');
+  log('info','El mesero descansa. Usarlo ahora lanza IllegalStateException.');
+  caption('💤','<code>sc.close()</code>: el mesero ya no toma pedidos. Puedes contratar otro.');
+  syncButtons();
+}
+
+function reset(){
+  S.gen++; clearPauses(); stopSteps();
+  S.hired=false; S.closed=false; S.busy=false; S.demo=false; S.orders=0;
+  waiter.style.transition='none'; waiter.style.opacity='0';
+  waiter.classList.remove('walking','closed','ghost','writing','shake');
+  setWx(1000); void waiter.getBoundingClientRect();
+  waiter.style.transition=''; waiter.style.transitionDuration='';
+  face('left');
+  hideBubble(); tagSc.classList.add('hide'); tagZ.classList.add('hide'); tagQ.classList.add('hide');
+  linkPath.classList.add('hide'); kitchenG.classList.remove('cooking');
+  $$('#codeLine .tok').forEach(t=>t.classList.remove('on'));
+  $('#codePlaceholder').style.display='';
+  logEl.innerHTML=''; log('info','Cocina abierta. Esperando un mesero…');
+  $('#rail').innerHTML=''; $('#orderCount').textContent='0';
+  badge('idle');
+  caption('🍽️','La cocina no puede oír al cliente… <b>contrata un mesero</b> para empezar.');
+  setUiStep(1, true);
+  syncButtons();
+}
+
+async function demo(){
+  if(S.busy || S.demo) return;
+  reset(); S.demo=true; syncButtons();
+  const g=S.gen;
+  let ok=await pause(400); if(!ok||!alive(g)){S.demo=false;syncButtons();return;}
+  if(!S.importOn){ S.importOn=true; $('#importToggle').setAttribute('aria-pressed','true'); }
+  await hire(); if(!alive(g)||!S.hired){S.demo=false;syncButtons();return;}
+  ok=await pause(500/S.speed); if(!ok||!alive(g)){S.demo=false;syncButtons();return;}
+  $('#clientInput').value='25'; guessType();
+  await order('nextInt'); if(!alive(g)){S.demo=false;syncButtons();return;}
+  ok=await pause(650/S.speed); if(!ok||!alive(g)){S.demo=false;syncButtons();return;}
+  $('#clientInput').value='Ana López'; guessType();
+  await order('nextLine'); if(!alive(g)){S.demo=false;syncButtons();return;}
+  ok=await pause(650/S.speed); if(!ok||!alive(g)){S.demo=false;syncButtons();return;}
+  closeScanner();
+  S.demo=false; syncButtons();
+}
+
+/* ================= WIRING CONTROLES ================= */
+hireBtn.addEventListener('click', ()=>{ if(S.closed){ reset(); } hire(); });
+step2NextBtn.addEventListener('click', ()=>{
+  goStep(3);
+  caption('📝','Ahora elige <b>qué método</b> usará el mesero para anotar ese pedido.');
+  AU.pop();
+});
+step4AgainBtn.addEventListener('click', ()=>{
+  if(S.closed){ reset(); AU.blip(); return; }
+  goStep(2);
+  caption('🗣️','Cambia lo que dice el cliente y vuelve a pedir un método.');
+  AU.blip();
+});
+mBtns.forEach(b=>b.addEventListener('click', ()=>order(b.dataset.method)));
+closeBtn.addEventListener('click', closeScanner);
+$('#resetBtn').addEventListener('click', ()=>{ reset(); AU.blip(); });
+demoBtn.addEventListener('click', demo);
+
+$('#importToggle').addEventListener('click', function(){
+  S.importOn=!S.importOn;
+  this.setAttribute('aria-pressed', String(S.importOn));
+  AU.blip();
+  if(!S.importOn){
+    log('info','Uniforme quitado: el próximo new Scanner fallará (compilación).');
+    caption('🚫','Sin <code>import</code>, contratar al mesero dará <b>cannot find symbol</b>.');
+  }else{
+    log('info','import java.util.Scanner; listo. Ya puedes contratar.');
+    if(!S.hired) caption('✅','Uniforme listo: ya puedes <b>contratar al mesero</b>.');
+  }
+});
+$('#soundBtn').addEventListener('click', function(){
+  S.sound=!S.sound;
+  AU.init(); AU.setOn(S.sound);
+  this.classList.toggle('off',!S.sound);
+  this.setAttribute('aria-pressed',String(S.sound));
+  this.title=S.sound?'Silenciar todo':'Activar sonido';
+  $('#soundOnIcon').style.display=S.sound?'':'none';
+  $('#soundOffIcon').style.display=S.sound?'none':'';
+  $('#soundState').textContent=S.sound?'Sonido':'Mudo';
+  if(S.sound) AU.blip();
+});
+
+const input=$('#clientInput');
+function guessType(){
+  const v=input.value.trim(), b=$('#typeGuess');
+  let t='str',label='String (texto)';
+  if(/^[+-]?\d+$/.test(v)){t='int';label='int (entero)';}
+  else if(/^[+-]?(\d+\.\d+|\.\d+)$/.test(v)){t='double';label='double (decimal)';}
+  else if(/^(true|false)$/i.test(v)){t='bool';label='boolean';}
+  else if(!v){label='…silencio';}
+  b.className=t; b.textContent=label;
+}
+input.addEventListener('input',guessType);
+input.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); order(S.hired&&!S.closed?S.lastMethod:'nextLine'); if(!S.hired) hire(); } });
+$$('.chip').forEach(c=>c.addEventListener('click',()=>{ input.value=c.dataset.v; guessType(); AU.pop(); input.focus(); }));
+const POOL=['25','3.14','Ana López','true','false','pizza','42','hola mundo','7','99.9','Café Scanner','1024'];
+$('#diceBtn').addEventListener('click',()=>{ input.value=POOL[Math.floor(Math.random()*POOL.length)]; guessType(); AU.pop(); });
+
+$$('#codeLine .tok[data-target]').forEach(t=>t.addEventListener('click',()=>{
+  const map={waiter:waiter,tag:tagSc,kitchen:kitchenG,customer:$('#customerG')};
+  pulseEl(map[t.dataset.target]); AU.blip();
+  const msgs={waiter:'<code>Scanner</code> = el oficio de mesero.',tag:'<code>sc</code> = el nombre del mesero.',kitchen:'<code>new</code> = contratar (crear el objeto).',customer:'<code>System.in</code> = la voz del cliente (teclado).'};
+  caption('🔎',msgs[t.dataset.target]);
+}));
+
+/* ================= ANATOMÍA ================= */
+const ANA={
+  Scanner:{icon:'🧑‍🍳',role:'CLASE',color:'var(--amber)',title:'El oficio de mesero',text:'La herramienta que sabe escuchar y traducir pedidos. Vive en <code>java.util</code>: por eso necesitas el import (su uniforme).',see:'waiter'},
+  sc:{icon:'🏷️',role:'VARIABLE',color:'var(--blue)',title:'El nombre del mesero',text:'Así lo llamas para pedirle cosas: <code>sc.nextInt()</code>. Podría llamarse <code>juan</code> o <code>lector</code>: el nombre es tuyo.',see:'tag'},
+  eq:{icon:'🔗',role:'ASIGNACIÓN',color:'var(--muted)',title:'Le entregas el puesto',text:'Conecta el nombre <code>sc</code> con el mesero recién contratado. Sin el <code>=</code>, el nombre no apunta a nadie.',see:null},
+  new:{icon:'📝',role:'CONSTRUCTOR',color:'var(--magenta)',title:'Contratar de verdad',text:'<code>new</code> crea un objeto nuevo en memoria: traes un mesero real a trabajar, no una foto de un mesero.',see:'kitchen'},
+  in:{icon:'🗣️',role:'FUENTE DE DATOS',color:'var(--mint)',title:'La voz del cliente',text:'<code>System.in</code> es la entrada estándar: el teclado. El mesero solo escucha esa fuente… hasta que tú escribas.',see:'customer'},
+  end:{icon:'✂️',role:'SINTAXIS',color:'var(--muted)',title:'Cerrar la orden',text:'El <code>)</code> cierra el contrato y el <code>;</code> termina la instrucción. Sin punto y coma, Java no sabe que la orden acabó.',see:null}
+};
+let anaSel='Scanner';
+function renderAna(key){
+  anaSel=key;
+  const d=ANA[key], card=$('#anaCard');
+  card.style.animation='none'; void card.offsetWidth; card.style.animation='';
+  $('#anaIcon').textContent=d.icon;
+  const role=$('#anaRole'); role.textContent=d.role; role.style.color=d.color; role.style.background='rgba(255,255,255,.06)'; role.style.boxShadow=`inset 0 0 0 1px ${d.color}`;
+  $('#anaTitle').textContent=d.title;
+  $('#anaText').innerHTML=d.text;
+  $('#anaSee').style.display=d.see?'':'none';
+  $$('.atok').forEach(b=>b.classList.toggle('sel',b.dataset.tok===key));
+}
+$$('.atok').forEach(b=>b.addEventListener('click',()=>{ renderAna(b.dataset.tok); AU.pop(); }));
+$('#anaSee').addEventListener('click',()=>{
+  const map={waiter:waiter,tag:tagSc,kitchen:kitchenG,customer:$('#customerG')};
+  document.getElementById('escena').scrollIntoView({behavior:reduced?'auto':'smooth'});
+  setTimeout(()=>pulseEl(map[ANA[anaSel].see]),500);
+  AU.blip();
+});
+
+/* ================= PRÁCTICA VISUAL (TAQUILLA DEL CINE) ================= */
+(function(){
+  const stage=$('#pracStage'), badge=$('#pracBadge'), qEl=$('#pracQ');
+  const choicesEl=$('#pracChoices'), fb=$('#pracFb'), line2=$('#pracLine2');
+  const tagTxt=$('#pTagTxt'), varEcho=$('#pcVarEcho');
+  const codeWrap=$('#pracCodeWrap'), codePre=$('#pracCodePre'), copyBtn=$('#pracCopyBtn');
+  const chips=[$('#pc0'),$('#pc1'),$('#pc2'),$('#pc3'),$('#pc4')];
+  let chosenName='taquillero';
+
+  const STEPS=[
+    {
+      q:'<b>Paso 1:</b> ¿Qué tipo de especialista necesitas en la taquilla?',
+      cls:'c-cls',
+      opts:[
+        {v:'String', ok:false, why:'<code>String</code> guarda texto, pero no sabe escuchar al cliente.'},
+        {v:'Scanner', ok:true, why:'✅ ¡Exacto! Reservaste el puesto de <code>Scanner</code> (el oficio en la cabina).'},
+        {v:'System', ok:false, why:'<code>System</code> es el sistema entero, no el especialista que toma pedidos.'},
+        {v:'int', ok:false, why:'<code>int</code> solo guarda un número entero, no escucha entradas.'}
+      ],
+      onOk:()=>{ stage.classList.add('has-type'); }
+    },
+    {
+      q:'<b>Paso 2:</b> Ponle un nombre (su gafete). ¡Cualquier identificador válido sirve!',
+      cls:'c-var',
+      opts:[
+        {v:'taquillero', ok:true, why:'✅ ¡Listo! Colgaste su gafete <code>taquillero</code> en la ventanilla.'},
+        {v:'caja', ok:true, why:'✅ ¡Listo! El nombre es libre: ahora se llama <code>caja</code>.'},
+        {v:'123cine', ok:false, why:'En Java un nombre nunca puede empezar por un número.'},
+        {v:'int', ok:false, why:'<code>int</code> es una palabra reservada de Java, no puedes usarla como nombre.'}
+      ],
+      onOk:(val)=>{
+        chosenName=val;
+        tagTxt.textContent=val;
+        varEcho.textContent=val;
+        stage.classList.add('has-name');
+      }
+    },
+    {
+      q:'<b>Paso 3:</b> Ahora <b>contrátalo de verdad</b> para que cobre vida en la taquilla.',
+      cls:'c-kw',
+      opts:[
+        {v:'Scanner()', ok:false, why:'Sin <code>new</code> no se crea el objeto: la cabina sigue vacía.'},
+        {v:'open Scanner', ok:false, why:'<code>open</code> no existe en Java para crear objetos.'},
+        {v:'new Scanner', ok:true, why:'✅ ¡Contratado! <code>new Scanner</code> enciende la cabina y le da vida.'},
+        {v:'create Scanner', ok:false, why:'En Java no se usa <code>create</code>, se usa <code>new</code>.'}
+      ],
+      onOk:()=>{ stage.classList.add('lit','hired'); }
+    },
+    {
+      q:'<b>Paso 4:</b> Conéctalo a la <b>fuente de datos</b> (la voz del cliente).',
+      cls:'c-src',
+      opts:[
+        {v:'System.out', ok:false, outErr:true, why:'<code>System.out</code> es salida (pantalla). ¡Apunta hacia afuera, no hacia el cliente!'},
+        {v:'System.in', ok:true, why:'✅ ¡Conectado! <code>System.in</code> abre el micrófono hacia la voz del cliente.'},
+        {v:'"teclado"', ok:false, why:'Entre comillas solo leería la palabra literal «teclado», no al cliente real.'},
+        {v:'Scanner.in', ok:false, why:'La entrada estándar vive en <code>System</code>, no en <code>Scanner</code>.'}
+      ],
+      onOk:()=>{
+        stage.classList.remove('err-out');
+        stage.classList.add('has-src','ask-tickets');
+        line2.classList.add('show');
+      }
+    },
+    {
+      q:'<b>Paso 5:</b> El cliente dice «3» boletos. ¿Qué método usas para anotar ese entero?',
+      cls:'c-fn',
+      opts:[
+        {v:'nextLine()', ok:false, why:'<code>nextLine()</code> devuelve texto (<code>String</code>), pero <code>boletos</code> es <code>int</code>.'},
+        {v:'nextInt()', ok:true, why:'🏆 <b>¡Dominio comprobado!</b> Construiste el <code>Scanner</code> desde cero y lo usaste en otra analogía.'},
+        {v:'nextDouble()', ok:false, why:'<code>nextDouble()</code> es para decimales; aquí queremos un entero (<code>int</code>).'},
+        {v:'close()', ok:false, why:'<code>close()</code> cierra la taquilla antes de vender los boletos.'}
+      ],
+      onOk:()=>{ stage.classList.add('served'); confetti(); }
+    }
+  ];
+
+  let step=0, lock=false;
+  const defaults=['¿oficio?','¿nombre?','¿contratar?','¿fuente?','¿método?'];
+
+  function shuffle(arr){
+    const a=arr.slice();
+    for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+    return a;
+  }
+
+  function renderFinalCode(){
+    const v=chosenName;
+    codePre.innerHTML=
+`<span class="c-kw">import</span> <span class="c-cls">java.util.Scanner</span>; <span class="c-com">// Uniforme del especialista</span>
+
+<span class="c-kw">public class</span> <span class="c-cls">TaquillaCine</span> {
+    <span class="c-kw">public static void</span> <span class="c-fn">main</span>(<span class="c-cls">String</span>[] args) {
+        <span class="c-com">// Contratas a "${v}" para escuchar la voz del cliente</span>
+        <span class="c-cls">Scanner</span> <span class="c-var">${v}</span> = <span class="c-kw">new</span> <span class="c-cls">Scanner</span>(<span class="c-cls">System</span>.<span class="c-var">in</span>);
+
+        <span class="c-cls">System</span>.out.<span class="c-fn">print</span>(<span class="c-str">"¿Cuántos boletos quieres? "</span>);
+        <span class="c-kw">int</span> <span class="c-var">boletos</span> = <span class="c-var">${v}</span>.<span class="c-fn">nextInt</span>(); <span class="c-com">// Anota el entero del cliente</span>
+
+        <span class="c-cls">System</span>.out.<span class="c-fn">println</span>(<span class="c-str">"🎟️ Emitiendo "</span> + <span class="c-var">boletos</span> + <span class="c-str">" boletos."</span>);
+
+        <span class="c-var">${v}</span>.<span class="c-fn">close</span>(); <span class="c-com">// Cierra la taquilla al terminar</span>
+    }
+}`;
+    codeWrap.classList.add('show');
+  }
+
+  function renderStep(){
+    chips.forEach((c,i)=>c.classList.toggle('active', i===step));
+    if(step>=STEPS.length){
+      badge.textContent='🏆 Dominio comprobado';
+      badge.classList.add('done');
+      qEl.innerHTML='<b>¡Misión cumplida!</b> Así queda en Java real todo lo que construiste en la taquilla:';
+      choicesEl.innerHTML='';
+      renderFinalCode();
+      return;
+    }
+    const st=STEPS[step];
+    badge.textContent=`Paso ${step+1} / ${STEPS.length}`;
+    badge.classList.remove('done');
+    qEl.innerHTML=st.q;
+    choicesEl.innerHTML='';
+    shuffle(st.opts).forEach(opt=>{
+      const b=document.createElement('button');
+      b.className='pchoice';
+      b.textContent=opt.v;
+      b.addEventListener('click',()=>{
+        if(lock) return;
+        if(opt.ok){
+          lock=true;
+          b.classList.add('right');
+          chips[step].textContent=opt.v;
+          chips[step].classList.remove('active');
+          chips[step].classList.add('filled', st.cls);
+          stage.classList.remove('err-out');
+          st.onOk(opt.v);
+          fb.className='prac-fb ok';
+          fb.innerHTML=`<span>${opt.why}</span>`;
+          AU.ok();
+          setTimeout(()=>{ step++; lock=false; renderStep(); }, 650);
+        }else{
+          b.classList.add('wrong');
+          stage.classList.remove('shake-stage'); void stage.offsetWidth; stage.classList.add('shake-stage');
+          if(opt.outErr){
+            stage.classList.add('err-out');
+            setTimeout(()=>stage.classList.remove('err-out'), 1800);
+          }
+          fb.className='prac-fb err';
+          fb.innerHTML=`<span>❌ ${opt.why}</span>`;
+          AU.err();
+          setTimeout(()=>b.classList.remove('wrong'), 450);
+        }
+      });
+      choicesEl.appendChild(b);
+    });
+  }
+
+  function resetPrac(){
+    step=0; lock=false; chosenName='taquillero';
+    stage.className='prac-stage';
+    line2.classList.remove('show');
+    codeWrap.classList.remove('show');
+    chips.forEach((c,i)=>{ c.className='pchip'; c.textContent=defaults[i]; });
+    fb.className='prac-fb';
+    fb.innerHTML='<span>👀 Elige una ficha y observa qué cambia en la taquilla.</span>';
+    renderStep();
+  }
+
+  copyBtn.addEventListener('click', ()=>{
+    const txt=codePre.innerText;
+    const done=()=>{ copyBtn.textContent='✓ ¡Copiado!'; AU.ok(); setTimeout(()=>copyBtn.textContent='📋 Copiar',1800); };
+    if(navigator.clipboard) navigator.clipboard.writeText(txt).then(done).catch(()=>{
+      const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); done();
+    });
+  });
+
+  $('#pracReset').addEventListener('click',()=>{ resetPrac(); AU.blip(); });
+  renderStep();
+})();
+
+/* ================= CARTA ================= */
+const MENU=[
+  {m:'nextInt',desc:'Pide un número entero al cliente.',type:'int',ex:'25',out:'25'},
+  {m:'nextDouble',desc:'Pide un decimal (con punto, ¡Java no usa coma!).',type:'double',ex:'3.14',out:'3.14'},
+  {m:'nextLine',desc:'Anota toda la línea, espacios incluidos.',type:'String',ex:'Ana López',out:'"Ana López"'},
+  {m:'next',desc:'Solo la primera palabra; deja el resto en la mesa.',type:'String',ex:'hola mundo',out:'"hola"'},
+  {m:'nextBoolean',desc:'Solo entiende true o false.',type:'boolean',ex:'true',out:'true'},
+  {m:'hasNextInt',desc:'Pregunta si hay un entero… sin tomarlo.',type:'boolean',ex:'42',out:'true (mira, no come)'}
+];
+$('#menuBoard').innerHTML = MENU.map(i=>`
+  <div class="menu-item">
+    <div>
+      <div class="mi-name">sc.${i.m}() <span class="dots">········</span></div>
+      <div class="mi-desc">${i.desc}</div>
+      <div class="mi-ex">cliente: <b>${i.ex}</b> → cocina recibe: <b>${i.out}</b></div>
+    </div>
+    <div class="mi-right">
+      <span class="mi-type">${i.type}</span>
+      <button class="try-btn" data-method="${i.m}" data-example="${i.ex}">▶ Probar en la escena</button>
+    </div>
+  </div>`).join('');
+$$('.try-btn').forEach(b=>b.addEventListener('click',()=>{
+  input.value=b.dataset.example; guessType();
+  document.getElementById('escena').scrollIntoView({behavior:reduced?'auto':'smooth'});
+  const mb=$(`.mbtn[data-method="${b.dataset.method}"]`);
+  setTimeout(()=>{ mb.classList.add('pulse'); setTimeout(()=>mb.classList.remove('pulse'),2100);
+    if(!S.hired){ hireBtn.classList.add('pulse'); setTimeout(()=>hireBtn.classList.remove('pulse'),2100); caption('🤵','Primero <b>contrata al mesero</b>, luego pulsa el método resaltado.'); }
+    else caption('👉','Pedido listo en la mesa. Pulsa el <b>método resaltado</b>.');
+  },500);
+  AU.pop();
+}));
+
+/* ================= ERRORES EN VIVO ================= */
+function goScene(){ document.getElementById('escena').scrollIntoView({behavior:reduced?'auto':'smooth'}); }
+$('#errMismatchBtn').addEventListener('click',async()=>{
+  goScene(); const g=S.gen;
+  if(S.closed) reset();
+  if(!S.importOn){S.importOn=true;$('#importToggle').setAttribute('aria-pressed','true');}
+  if(!S.hired){ await hire(); if(!alive(g)||!S.hired) return; }
+  let ok=await pause(400); if(!ok||!alive(g)) return;
+  input.value='pizza'; guessType();
+  order('nextInt');
+});
+$('#errImportBtn').addEventListener('click',async()=>{
+  goScene(); reset();
+  S.importOn=false; $('#importToggle').setAttribute('aria-pressed','false');
+  const g=S.gen;
+  let ok=await pause(500); if(!ok||!alive(g)) return;
+  hire();
+});
+$('#errClosedBtn').addEventListener('click',async()=>{
+  goScene(); const g=S.gen;
+  if(!S.importOn){S.importOn=true;$('#importToggle').setAttribute('aria-pressed','true');}
+  if(!S.hired){ await hire(); if(!alive(g)||!S.hired) return; }
+  if(!S.closed){ closeScanner(); }
+  let ok=await pause(600); if(!ok||!alive(g)) return;
+  order('nextInt');
+});
+
+/* ================= QUIZ ================= */
+const QUIZ=[
+  {q:'¿Quién es <code>System.in</code> en el restaurante?',
+   opts:['El mesero','El cliente y su voz (el teclado)','La cocina','El ticket de la comanda'],a:1,
+   ex:'System.in es la fuente de los datos: la voz del cliente, que en Java es tu teclado.'},
+  {q:'¿Qué representa <code>new</code> en <code>new Scanner(...)</code>?',
+   opts:['Cerrar el restaurante','El nombre del mesero','Contratar: crear un objeto nuevo en memoria','El menú del día'],a:2,
+   ex:'new crea una instancia real: contratas un mesero de verdad, no una foto.'},
+  {q:'El cliente dice «pizza» y ejecutas <code>sc.nextInt()</code>. ¿Qué pasa?',
+   opts:['Java convierte pizza a 0','InputMismatchException: el mesero esperaba un número','Se guarda "pizza" como int','El programa se salta la línea'],a:1,
+   ex:'nextInt() solo acepta enteros. Si el cliente dice otra cosa, el mesero no sabe qué anotar: excepción.'},
+  {q:'¿Qué hace <code>sc.close()</code>?',
+   opts:['Borra lo escrito por el cliente','Reinicia el teclado','Despide al mesero: ya no toma pedidos (usarlo después lanza IllegalStateException)','Guarda los datos en un archivo'],a:2,
+   ex:'close() libera el recurso. El mesero descansa; insistir después lanza IllegalStateException.'},
+  {q:'¿Por qué necesitas <code>import java.util.Scanner;</code>?',
+   opts:['Es el uniforme: sin él Java no conoce la clase Scanner','Hace el programa más rápido','Es opcional, solo decoración','Conecta el teclado físicamente'],a:0,
+   ex:'Scanner vive en el paquete java.util. Sin el import, el compilador dice: cannot find symbol.'}
+];
+let qi=0, qScore=0, qLock=false;
+const quizBox=$('#quizBox');
+function renderQuiz(){
+  qLock=false;
+  const q=QUIZ[qi];
+  quizBox.innerHTML=`
+    <div class="quiz-dots">${QUIZ.map((_,i)=>`<span class="qdot ${i<qi?(qResults[i]?'good':'bad'):i===qi?'now':''}"></span>`).join('')}</div>
+    <div class="q-text">${qi+1}. ${q.q}</div>
+    <div class="q-opts">${q.opts.map((o,i)=>`<button class="q-opt" data-i="${i}"><span class="letter">${'ABCD'[i]}</span><span>${o}</span></button>`).join('')}</div>
+    <div class="q-explain" id="qExplain"></div>
+    <div class="q-next" id="qNextWrap"><button class="btn btn-primary" id="qNext">${qi<QUIZ.length-1?'Siguiente pregunta →':'Ver mi resultado 🏁'}</button></div>`;
+  $$('.q-opt').forEach(b=>b.addEventListener('click',()=>{
+    if(qLock) return; qLock=true;
+    const i=parseInt(b.dataset.i,10), good=i===q.a;
+    qResults[qi]=good; if(good) qScore++;
+    $$('.q-opt').forEach((ob,oi)=>{ ob.disabled=true; if(oi===q.a) ob.classList.add('good'); });
+    if(!good) b.classList.add('bad');
+    const ex=$('#qExplain');
+    ex.className='q-explain show '+(good?'good':'bad');
+    ex.innerHTML=(good?'✓ ¡Exacto! ':'✗ Casi. ')+q.ex;
+    $('#qNextWrap').classList.add('show');
+    good?AU.ok():AU.err();
+    $$('.qdot')[qi].className='qdot '+(good?'good':'bad');
+    $('#qNext').addEventListener('click',()=>{ qi++; qi<QUIZ.length?renderQuiz():renderEnd(); AU.pop(); });
+  }));
+}
+let qResults=[];
+function renderEnd(){
+  const msg = qScore===5?'¡Chef de Java! Dominas el restaurante completo.':qScore>=4?'¡Casi perfecto! El mesero está orgulloso.':qScore>=3?'Buen apetito: ya entiendes lo esencial. Vuelve a la escena y refuerza.':'El mesero te recomienda otra visita a la escena. ¡Tú puedes!';
+  quizBox.innerHTML=`
+    <div class="quiz-end">
+      <div class="big">${qScore>=4?'🏆':qScore>=3?'🍽️':'📖'}</div>
+      <h3>${qScore===5?'¡Sobresaliente!':'Reto completado'}</h3>
+      <div class="score mono">${qScore} / ${QUIZ.length} correctas</div>
+      <p>${msg}</p>
+      <button class="btn btn-primary" id="qRestart">↺ Intentar de nuevo</button>
+    </div>`;
+  $('#qRestart').addEventListener('click',()=>{ qi=0;qScore=0;qResults=[];renderQuiz();AU.pop(); });
+  if(qScore>=4){ confetti(); AU.ok(); }
+}
+function confetti(){
+  if(reduced) return;
+  const box=$('#confetti'), colors=['#ffb347','#ff5a5f','#4cc9f0','#7ae582','#ff5da2','#fff3e0'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('span'); c.className='cf';
+    const s=6+Math.random()*8;
+    c.style.cssText=`left:${Math.random()*100}%;width:${s}px;height:${s*.5}px;background:${colors[i%colors.length]};animation-duration:${1.3+Math.random()*1.4}s;animation-delay:${Math.random()*.4}s;transform:rotate(${Math.random()*360}deg)`;
+    box.appendChild(c);
+  }
+  setTimeout(()=>box.innerHTML='',3200);
+}
+qResults=[]; renderQuiz();
+
+/* ================= CÓDIGO FINAL ================= */
+const JAVA_SRC=`import java.util.Scanner; // El uniforme del mesero (sin esto, Java no lo conoce)
+
+public class Restaurante {
+    public static void main(String[] args) {
+        // Contrata al mesero "sc" para escuchar al cliente (teclado)
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("¿Cuál es tu edad? ");
+        int edad = sc.nextInt();      // El mesero anota un entero
+
+        sc.nextLine();                // Limpia el salto de línea pendiente
+
+        System.out.print("¿Cómo te llamas? ");
+        String nombre = sc.nextLine(); // Anota toda la línea
+
+        System.out.println("Hola " + nombre + ", tienes " + edad + " años.");
+
+        sc.close(); // El mesero descansa: ya no tomará más pedidos
+    }
+}`;
+$('#copyBtn').addEventListener('click',async function(){
+  const done=()=>{ this.textContent='✓ ¡Copiado!'; AU.ok(); setTimeout(()=>this.textContent='📋 Copiar',1800); };
+  try{ await navigator.clipboard.writeText(JAVA_SRC); done(); }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=JAVA_SRC; document.body.appendChild(ta);
+    ta.select(); try{document.execCommand('copy');done();}catch(_){} ta.remove();
+  }
+});
+$('#dlBtn').addEventListener('click',()=>{
+  const blob=new Blob([JAVA_SRC],{type:'text/x-java-source'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='Restaurante.java';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  AU.ok();
+});
+
+/* ================= NAV / SCROLL ================= */
+const menuBtn=$('#menuBtn'), navLinks=$('#navLinks');
+menuBtn.addEventListener('click',()=>{
+  const open=navLinks.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded',String(open));
+  menuBtn.textContent=open?'✕':'☰';
+});
+navLinks.addEventListener('click',e=>{
+  if(e.target.tagName==='A'){ navLinks.classList.remove('open'); menuBtn.textContent='☰'; menuBtn.setAttribute('aria-expanded','false'); }
+});
+const spy=new IntersectionObserver(es=>{
+  es.forEach(e=>{ if(e.isIntersecting){
+    $$('#navLinks a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
+  }});
+},{rootMargin:'-40% 0px -55% 0px'});
+$$('section[id]').forEach(s=>spy.observe(s));
+
+const ro=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); } }),{threshold:.12});
+$$('.reveal').forEach(el=>ro.observe(el));
+
+if(!reduced){
+  let ticking=false;
+  addEventListener('scroll',()=>{
+    if(ticking) return; ticking=true;
+    requestAnimationFrame(()=>{
+      const y=scrollY;
+      const g1=$('.glow.g1'),g2=$('.glow.g2');
+      if(y<900){ g1.style.transform=`translateY(${y*.12}px)`; g2.style.transform=`translateY(${y*-.08}px)`; }
+      ticking=false;
+    });
+  },{passive:true});
+}
+
+/* ================= INIT ================= */
+reset();
+guessType();
+renderAna('Scanner');
+</script>
+</body>
+</html>
