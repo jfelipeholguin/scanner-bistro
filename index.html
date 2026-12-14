@@ -86,6 +86,63 @@ section{scroll-margin-top:calc(var(--navh) + 14px)}
 /* modo app: 1 vista a la vez (cero swipe) */
 section[id]{display:none}
 section[id].view-active{display:block;min-height:100dvh;animation:cardIn .26s ease-out}
+.back-road{
+  border:1px solid var(--line);background:var(--surface);color:var(--amber);
+  padding:7px 12px;border-radius:999px;font-weight:800;font-size:.78rem;transition:.18s;white-space:nowrap;
+}
+.back-road:hover{border-color:var(--amber);background:rgba(255,179,71,.12)}
+body.in-roadmap #backRoadBtn, body.in-roadmap #navLinks, body.in-roadmap #mobDock{display:none!important}
+body.in-roadmap #soundBtn{margin-left:auto}
+
+/* pantalla de inicio: roadmap de progreso 0% -> 100% */
+#roadmap{
+  padding:calc(var(--navh) + 18px) clamp(12px,3vw,32px) 32px;
+  background:radial-gradient(800px 420px at 15% 0%, rgba(255,159,28,.13), transparent 60%), var(--bg);
+}
+.rm-inner{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.rm-hero{
+  background:linear-gradient(180deg,var(--surface),#201511);border:1px solid rgba(255,179,71,.3);
+  border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;
+  box-shadow:0 18px 40px -20px rgba(0,0,0,.65);
+}
+.rm-hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rm-pct{font-family:'Alfa Slab One';font-size:1.7rem;color:var(--amber);line-height:1}
+.rm-badge{
+  font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 11px;border-radius:999px;background:rgba(122,229,130,.14);color:var(--mint);
+  border:1px solid rgba(122,229,130,.35);white-space:nowrap;
+}
+.rm-track{height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.rm-fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--amber),var(--mint));transition:width .4s ease}
+.rm-cta{padding:11px 16px;font-size:.9rem}
+.rm-list{display:flex;flex-direction:column;gap:8px}
+.rm-row{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:12px 14px;
+  color:var(--cream);transition:.18s;
+}
+.rm-row.open{border-color:rgba(255,179,71,.42);background:linear-gradient(120deg,rgba(255,179,71,.1),var(--surface))}
+.rm-row.open:hover{border-color:var(--amber);transform:translateY(-1px)}
+.rm-row.locked{opacity:.52;cursor:default}
+.rm-num{
+  font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:800;
+  width:32px;height:32px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.06);color:var(--muted);
+}
+.rm-row.open .rm-num{background:linear-gradient(135deg,var(--amber),var(--red));color:var(--ink)}
+.rm-row.done .rm-num{background:var(--mint);color:var(--ink)}
+.rm-info{flex:1;min-width:0}
+.rm-title{font-weight:800;font-size:.92rem;color:var(--cream);line-height:1.2}
+.rm-goal{font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-pills{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.rm-pill{
+  font-size:.64rem;font-weight:700;padding:2px 7px;border-radius:999px;
+  background:rgba(255,255,255,.06);color:var(--muted);border:1px solid rgba(255,255,255,.08);
+}
+.rm-pill.ok{color:var(--mint);background:rgba(122,229,130,.12);border-color:rgba(122,229,130,.35)}
+.rm-right{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:800;color:var(--amber);flex:none}
+.rm-row.locked .rm-right{color:var(--muted);font-family:inherit;font-size:.66rem;text-transform:uppercase;letter-spacing:.06em}
+.rm-row.done .rm-right{color:var(--mint)}
 .sub-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
 .stab{
   border:1px solid var(--line);background:var(--surface);color:var(--muted);
@@ -693,14 +750,15 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
 
 <!-- ============ NAV ============ -->
 <nav id="nav">
-  <a class="brand" href="#escena">
+  <a class="brand" href="#roadmap">
     <svg viewBox="0 0 32 32" fill="none"><path d="M4 22h24" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/><path d="M6 22a10 10 0 0 1 20 0" fill="#ff9f1c" stroke="#ffb347" stroke-width="2"/><circle cx="16" cy="9" r="2.4" fill="#ff5a5f"/><path d="M9 26h14" stroke="#ff5a5f" stroke-width="3" stroke-linecap="round"/></svg>
-    <span><b>Scanner Bistró</b><small>Java sin leer parrafadas</small></span>
+    <span><b>Java Bistró</b><small>Ruta interactiva · 0% a 100%</small></span>
   </a>
+  <button id="backRoadBtn" class="back-road" title="Volver al mapa de progreso">← Ruta</button>
   <button id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
   <div id="navLinks">
     <a href="#escena" class="active">La escena</a>
-    <a href="#anatomia">Anatomía</a>
+    <a href="#anatomia">Práctica</a>
     <a href="#carta">La carta</a>
     <a href="#errores">Errores</a>
     <a href="#reto">El reto</a>
@@ -713,8 +771,25 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
   </button>
 </nav>
 
+<!-- ============ ROADMAP (MENÚ DE PROGRESO) ============ -->
+<section id="roadmap" class="view-active">
+  <div class="rm-inner">
+    <div class="rm-hero">
+      <div class="rm-hero-top">
+        <div>
+          <span class="rm-pct" id="rmPct">0%</span>
+        </div>
+        <span class="rm-badge" id="rmBadge">● Etapa 01 · En curso</span>
+      </div>
+      <div class="rm-track"><div class="rm-fill" id="rmFill"></div></div>
+      <button class="btn btn-primary rm-cta" id="rmStartBtn">▶ Orquestar 01 · Variables y Scanner</button>
+    </div>
+    <div class="rm-list" id="rmList"></div>
+  </div>
+</section>
+
 <!-- ============ ESCENA ============ -->
-<section id="escena" class="view-active">
+<section id="escena">
   <div class="glow g1"></div><div class="glow g2"></div>
 
   <div class="hero-grid">
@@ -1596,6 +1671,7 @@ async function order(m){
   cook(); AU.bell();
   addRail(trunc(parsed.show),M.type,m);
   S.orders++; $('#orderCount').textContent=S.orders;
+  if(typeof markProgress==='function') markProgress('escena');
   log('code',`${M.decl} = sc.${m}();`);
   log('ok',`El mesero anotó: ${parsed.show} (${M.type})`);
   log('out',M.out(parsed));
@@ -1821,7 +1897,7 @@ $('#anaSee').addEventListener('click',()=>{
         {v:'nextDouble()', ok:false, why:'<code>nextDouble()</code> es para decimales; aquí queremos un entero (<code>int</code>).'},
         {v:'close()', ok:false, why:'<code>close()</code> cierra la taquilla antes de vender los boletos.'}
       ],
-      onOk:()=>{ stage.classList.add('served'); confetti(); }
+      onOk:()=>{ stage.classList.add('served'); confetti(); if(typeof markProgress==='function') markProgress('taquilla'); }
     }
   ];
 
@@ -2044,7 +2120,7 @@ function renderEnd(){
       <button class="btn btn-primary" id="qRestart">↺ Intentar de nuevo</button>
     </div>`;
   $('#qRestart').addEventListener('click',()=>{ qi=0;qScore=0;qResults=[];renderQuiz();AU.pop(); });
-  if(qScore>=4){ confetti(); AU.ok(); }
+  if(qScore>=4){ confetti(); AU.ok(); if(typeof markProgress==='function') markProgress('reto'); }
 }
 function confetti(){
   if(reduced) return;
@@ -2096,10 +2172,68 @@ $('#dlBtn').addEventListener('click',()=>{
   AU.ok();
 });
 
+/* ================= ROADMAP & PROGRESO (0% -> 100%) ================= */
+const RM_KEY='java_bistro_progress_v1';
+const ROADMAP_STAGES=[
+  {id:'java-fund', step:'01', title:'Variables y Scanner', goal:'int, String, boolean y Scanner', ready:true},
+  {id:'java-cond', step:'02', title:'Condicionales', goal:'if/else, operadores lógicos y switch', ready:false},
+  {id:'java-loops', step:'03', title:'Ciclos (for / while)', goal:'for, while, do-while y salida', ready:false},
+  {id:'java-col', step:'04', title:'Colecciones (List / Map)', goal:'ArrayList, HashMap y List<Map>', ready:false},
+  {id:'java-err', step:'05', title:'Manejo de Errores', goal:'try-catch sin tumbar el programa', ready:false},
+  {id:'java-app', step:'06', title:'Flujo de App (Examen)', goal:'Estado compartido y ciclo de vida', ready:false}
+];
+let PROG={escena:false, taquilla:false, reto:false};
+try{ const saved=JSON.parse(localStorage.getItem(RM_KEY)||'{}'); PROG={...PROG,...saved}; }catch(e){}
+
+function markProgress(k){
+  if(PROG[k]) return;
+  PROG[k]=true;
+  try{ localStorage.setItem(RM_KEY, JSON.stringify(PROG)); }catch(e){}
+  renderRoadmap();
+}
+
+function renderRoadmap(){
+  const s1Done=['escena','taquilla','reto'].filter(k=>PROG[k]).length;
+  const totalSlots=ROADMAP_STAGES.length*3;
+  const pct=Math.round((s1Done/totalSlots)*100);
+  $('#rmPct').textContent=pct+'%';
+  $('#rmFill').style.width=pct+'%';
+  $('#rmBadge').textContent=s1Done===3 ? '✓ Etapa 01 dominada' : `● Etapa 01 · ${s1Done}/3 hitos`;
+  $('#rmStartBtn').textContent=s1Done===3 ? '↺ Repasar 01 · Variables y Scanner' : (s1Done>0 ? '▶ Continuar 01 · Variables y Scanner' : '▶ Orquestar 01 · Variables y Scanner');
+  $('#rmList').innerHTML=ROADMAP_STAGES.map(st=>{
+    if(st.ready){
+      const doneCls=s1Done===3?' done':'';
+      return `<button class="rm-row open${doneCls}" data-open-stage="${st.id}">
+        <span class="rm-num">${s1Done===3?'✓':st.step}</span>
+        <span class="rm-info">
+          <div class="rm-title">${st.title}</div>
+          <div class="rm-goal">${st.goal}</div>
+          <div class="rm-pills">
+            <span class="rm-pill${PROG.escena?' ok':''}">${PROG.escena?'✓':'○'} Escena</span>
+            <span class="rm-pill${PROG.taquilla?' ok':''}">${PROG.taquilla?'✓':'○'} Taquilla</span>
+            <span class="rm-pill${PROG.reto?' ok':''}">${PROG.reto?'✓':'○'} Reto</span>
+          </div>
+        </span>
+        <span class="rm-right">${s1Done}/3 →</span>
+      </button>`;
+    }
+    return `<div class="rm-row locked" aria-disabled="true">
+      <span class="rm-num">${st.step}</span>
+      <span class="rm-info">
+        <div class="rm-title">${st.title}</div>
+        <div class="rm-goal">${st.goal}</div>
+      </span>
+      <span class="rm-right">Pronto</span>
+    </div>`;
+  }).join('');
+  $$('#rmList [data-open-stage]').forEach(btn=>btn.addEventListener('click',()=>showView('escena')));
+}
+
 /* ================= NAV / VISTAS (CERO SWIPE) ================= */
-const VIEWS=['escena','anatomia','carta','errores','reto','codigo'];
+const VIEWS=['roadmap','escena','anatomia','carta','errores','reto','codigo'];
 function showView(id, silent=false){
-  const target=VIEWS.includes(id)?id:'escena';
+  const target=VIEWS.includes(id)?id:'roadmap';
+  document.body.classList.toggle('in-roadmap', target==='roadmap');
   $$('section[id]').forEach(s=>{
     const on=s.id===target;
     s.classList.toggle('view-active', on);
@@ -2112,7 +2246,9 @@ function showView(id, silent=false){
   if(!silent) AU.blip();
 }
 
-$('.brand').addEventListener('click',e=>{ e.preventDefault(); showView('escena'); });
+$('.brand').addEventListener('click',e=>{ e.preventDefault(); showView('roadmap'); });
+$('#backRoadBtn').addEventListener('click',()=>showView('roadmap'));
+$('#rmStartBtn').addEventListener('click',()=>showView('escena'));
 $('#navLinks').addEventListener('click',e=>{
   const a=e.target.closest('a');
   if(!a) return;
@@ -2161,7 +2297,8 @@ window.addEventListener('hashchange',()=>{
 reset();
 guessType();
 renderAna('Scanner');
-showView(location.hash.slice(1)||'escena', true);
+renderRoadmap();
+showView(location.hash.slice(1)||'roadmap', true);
 </script>
 </body>
 </html>
