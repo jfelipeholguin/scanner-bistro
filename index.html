@@ -162,7 +162,39 @@ body.in-roadmap #soundBtn{margin-left:auto}
   .brand small{display:none}
   #soundBtn{padding:6px 10px;font-size:.74rem}
   section[id].view-active{padding:calc(var(--navh) + 10px) 12px calc(76px + env(safe-area-inset-bottom))!important}
-  #escena.view-active{padding:calc(var(--navh) + 8px) 10px calc(74px + env(safe-area-inset-bottom))!important}
+  #escena.view-active{
+    height:100dvh;overflow:hidden;
+    padding:calc(var(--navh) + 6px) 10px calc(64px + env(safe-area-inset-bottom))!important;
+    display:flex;flex-direction:column;
+  }
+  #escena .hero-grid{gap:8px;width:100%;flex:1;min-height:0;display:flex;flex-direction:column}
+  #escena .scene-col{flex:none}
+  #escena #sceneWrap{aspect-ratio:auto;height:clamp(135px,24dvh,185px)}
+  #escena .scene-top{padding:6px 10px;gap:6px}
+  #escena .scene-top .t{font-size:.8rem}
+  #escena .count-chip{display:none}
+  #escena .caption-bar{padding:6px 10px;min-height:36px}
+  #escena #capIcon{font-size:1.1rem}
+  #escena #capText{font-size:.78rem;line-height:1.25}
+  #escena .panel{gap:7px;flex:1;min-height:0;overflow-y:auto}
+  #escena .step-nav{gap:5px}
+  #escena .step-dot{flex-direction:row;gap:4px;padding:5px 4px;min-height:34px;font-size:.66rem}
+  #escena .step-dot .sn{width:17px;height:17px;font-size:.64rem}
+  #escena .panel .card{padding:10px}
+  #escena .panel .card h3{display:none}
+  #escena .btn{padding:10px 14px;font-size:.86rem}
+  #escena .import-row{margin-top:8px;padding:7px 10px}
+  #escena .import-row .lbl{display:none}
+  #escena .codeline{margin-top:8px;padding:7px 10px;min-height:36px;font-size:.76rem}
+  #escena .chips{gap:5px;margin-top:7px}
+  #escena .chip{padding:6px 10px;font-size:.74rem;min-height:34px}
+  #escena .step2-next,#escena .step4-back{margin-top:8px}
+  #escena .methods{gap:6px}
+  #escena .mbtn{padding:7px 9px;min-height:42px}
+  #escena .mbtn .m{font-size:.76rem}
+  #escena .mbtn .d{font-size:.6rem}
+  #escena #log{height:105px;padding:8px;font-size:.68rem}
+  #escena .rail-wrap{margin-top:6px}
   .sec-head{margin-bottom:10px!important;text-align:center}
   .sec-head .k{display:none}
   .sec-head h2{font-size:1.18rem!important;line-height:1.15;margin:0}
@@ -247,7 +279,16 @@ body.in-roadmap #soundBtn{margin-left:auto}
   background:linear-gradient(180deg,var(--surface),#241811);border:1px solid var(--line);border-radius:22px;
   box-shadow:0 30px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,243,224,.06);overflow:hidden;
 }
-.scene-top{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.scene-top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.scene-mini-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
+.mini-btn{
+  border:1px solid var(--line);background:var(--surface2);color:var(--cream);
+  border-radius:999px;padding:4px 10px;font-size:.7rem;font-weight:800;transition:.18s;white-space:nowrap;
+}
+.mini-btn:hover:not(:disabled){border-color:var(--amber);color:var(--amber)}
+.mini-btn:disabled{opacity:.4;cursor:not-allowed}
+.mini-btn.danger{border-color:rgba(255,77,77,.45);background:rgba(255,77,77,.14);color:var(--danger)}
+.mini-btn.step-hidden{display:none}
 .scene-top .t{font-family:'Alfa Slab One';color:var(--amber);font-size:.95rem;letter-spacing:.05em}
 .badge{font-size:.68rem;font-weight:800;letter-spacing:.12em;padding:5px 11px;border-radius:999px;text-transform:uppercase}
 .badge.idle{background:rgba(201,179,156,.15);color:var(--muted)}
@@ -800,6 +841,11 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
           <span class="t">🍽️ LA ESCENA</span>
           <span id="stateBadge" class="badge idle">Sin mesero</span>
           <span class="count-chip">Comandas: <b id="orderCount">0</b></span>
+          <div class="scene-mini-acts">
+            <button id="closeBtn" class="mini-btn danger step-hidden" disabled title="Cerrar Scanner">💤 close()</button>
+            <button id="demoBtn" class="mini-btn" title="Ver demostración">▶ Demo</button>
+            <button id="resetBtn" class="mini-btn" title="Reiniciar escena">↺</button>
+          </div>
         </div>
         <div id="sceneWrap" class="anno-on">
           <svg id="sceneSvg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" aria-label="Restaurante interactivo: cliente, mesero y cocina">
@@ -1028,14 +1074,6 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
           <div id="rail"></div>
         </div>
         <button id="step4AgainBtn" class="btn btn-ghost step4-back">← Hacer otro pedido</button>
-      </div>
-
-      <div class="card">
-        <div class="actions-row">
-          <button id="closeBtn" class="btn btn-danger step-hidden" disabled>💤 sc.close()</button>
-          <button id="demoBtn" class="btn btn-ghost">▶ Demo</button>
-          <button id="resetBtn" class="btn btn-ghost">↺ Reiniciar</button>
-        </div>
       </div>
     </div>
   </div>
