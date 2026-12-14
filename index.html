@@ -86,23 +86,73 @@ section{scroll-margin-top:calc(var(--navh) + 14px)}
 /* modo app: 1 vista a la vez (cero swipe) */
 section[id]{display:none}
 section[id].view-active{display:block;min-height:100dvh;animation:cardIn .26s ease-out}
+.sub-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.stab{
+  border:1px solid var(--line);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:8px 14px;font-size:.8rem;font-weight:800;transition:.18s;min-height:40px;
+}
+.stab.active{color:var(--ink);background:linear-gradient(120deg,var(--amber),var(--amber2));border-color:transparent}
+.sub-tabs.light-tabs .stab{background:rgba(34,21,16,.07);border-color:rgba(34,21,16,.18);color:#5c3d2e}
+.sub-tabs.light-tabs .stab.active{background:#c22f3a;color:#fff3e0;border-color:transparent}
+.sub-pane{display:none}
+.sub-pane.active{display:block;animation:cardIn .24s ease-out}
+#cartaTabs,#errTabs{display:none}
 #mobDock{display:none}
 @media(max-width:860px){
-  section[id].view-active{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+  :root{--navh:50px}
+  #nav{padding:0 12px}
+  .brand b{font-size:1rem}
+  .brand small{display:none}
+  #soundBtn{padding:6px 10px;font-size:.74rem}
+  section[id].view-active{padding:calc(var(--navh) + 10px) 12px calc(76px + env(safe-area-inset-bottom))!important}
+  #escena.view-active{padding:calc(var(--navh) + 8px) 10px calc(74px + env(safe-area-inset-bottom))!important}
+  .sec-head{margin-bottom:10px!important;text-align:center}
+  .sec-head .k{display:none}
+  .sec-head h2{font-size:1.18rem!important;line-height:1.15;margin:0}
+  .sec-head p{display:none}
+  .hero-grid{gap:10px}
+  .panel{gap:8px}
+  .card{padding:12px}
+  .card h3{margin-bottom:8px}
+  .scene-top{padding:7px 10px}
+  .caption-bar{padding:8px 10px;min-height:42px}
+  #capText{font-size:.82rem}
+  .ana-line{padding:12px 10px;gap:6px;font-size:.95rem}
+  .ana-card{margin-top:12px;padding:14px;gap:10px}
+  .ana-icon{font-size:2rem}
+  .ana-body h4{font-size:1.05rem}
+  .ana-body p{font-size:.84rem}
+  .ana-practice{margin-top:0}
+  .prac-top{padding:9px 12px}
+  .prac-body{padding:11px 12px;gap:9px}
+  .prac-codebar{padding:9px 8px;font-size:.78rem}
+  .prac-q{font-size:.84rem}
+  .prac-choices{gap:7px}
+  .pchoice{padding:9px 6px;min-height:42px;font-size:.82rem}
+  .prac-fb{padding:8px 10px;min-height:36px;font-size:.78rem}
+  .prac-foot .btn{padding:6px 12px;font-size:.74rem}
+  #cartaTabs,#errTabs{display:flex}
+  #cartaTabs .stab{font-family:'JetBrains Mono',monospace;font-size:.74rem;padding:6px 11px;min-height:36px}
+  #errTabs .stab{font-size:.76rem;padding:7px 11px;min-height:38px}
+  #menuBoard .menu-item{display:none}
+  #menuBoard .menu-item.m-active{display:flex;animation:cardIn .22s ease-out}
+  .err-grid{grid-template-columns:1fr!important}
+  .err-grid .err-card{display:none}
+  .err-grid .err-card.e-active{display:flex;animation:cardIn .22s ease-out}
   #mobDock{
     position:fixed;left:0;right:0;bottom:0;z-index:1100;
     display:grid;grid-template-columns:repeat(6,1fr);gap:2px;
-    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    padding:5px 6px calc(5px + env(safe-area-inset-bottom));
     background:rgba(22,15,13,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
     border-top:1px solid var(--line);
     box-shadow:0 -10px 30px rgba(0,0,0,.55);
   }
   .dock-btn{
     border:none;background:transparent;color:var(--muted);border-radius:11px;
-    padding:6px 2px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    font-size:.6rem;font-weight:700;letter-spacing:.02em;transition:.18s;
+    padding:5px 2px;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:.58rem;font-weight:700;letter-spacing:.02em;transition:.18s;
   }
-  .dock-btn .di{font-size:1.15rem;line-height:1}
+  .dock-btn .di{font-size:1.1rem;line-height:1}
   .dock-btn.active{color:var(--ink);background:linear-gradient(135deg,var(--amber),var(--amber2))}
 }
 
@@ -920,29 +970,36 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
 <section id="anatomia" class="sec">
   <div class="sec-inner">
     <div class="sec-head reveal">
-      <span class="k">🔍 Anatomía</span>
-      <h2>Toca cada pieza de la línea.</h2>
-      <p>Cada token tiene un papel en el restaurante. Púlsalo y descubre quién es quién.</p>
+      <span class="k">🔍 Anatomía y Práctica</span>
+      <h2>Entiende y arma el Scanner.</h2>
+      <p>Practica en la taquilla del cine o toca cada pieza de la línea para ver quién es quién.</p>
     </div>
-    <div class="ana-line reveal" id="anaLine">
-      <button class="atok cls sel" data-tok="Scanner">Scanner</button>
-      <button class="atok var" data-tok="sc">sc</button>
-      <button class="atok op" data-tok="eq">=</button>
-      <button class="atok kw" data-tok="new">new Scanner(</button>
-      <button class="atok src" data-tok="in">System.in</button>
-      <button class="atok op" data-tok="end">);</button>
-    </div>
-    <div class="ana-card reveal" id="anaCard">
-      <div class="ana-icon" id="anaIcon">🧑‍🍳</div>
-      <div class="ana-body">
-        <span class="role" id="anaRole">CLASE</span>
-        <h4 id="anaTitle">El oficio de mesero</h4>
-        <p id="anaText">La herramienta que sabe escuchar y traducir pedidos. Vive en <code>java.util</code>: por eso necesitas el import (su uniforme).</p>
-      </div>
-      <div class="ana-see"><button class="btn btn-ghost" id="anaSee">Ver en la escena ↑</button></div>
+    <div class="sub-tabs" id="anaTabs" role="tablist">
+      <button class="stab active" data-sub="taquilla">🎟️ Taquilla (Práctica)</button>
+      <button class="stab" data-sub="piezas">🔍 Piezas de la línea</button>
     </div>
 
-    <div class="ana-practice reveal" id="anaPractice">
+    <div id="anaSubPieces" class="sub-pane">
+      <div class="ana-line reveal" id="anaLine">
+        <button class="atok cls sel" data-tok="Scanner">Scanner</button>
+        <button class="atok var" data-tok="sc">sc</button>
+        <button class="atok op" data-tok="eq">=</button>
+        <button class="atok kw" data-tok="new">new Scanner(</button>
+        <button class="atok src" data-tok="in">System.in</button>
+        <button class="atok op" data-tok="end">);</button>
+      </div>
+      <div class="ana-card reveal" id="anaCard">
+        <div class="ana-icon" id="anaIcon">🧑‍🍳</div>
+        <div class="ana-body">
+          <span class="role" id="anaRole">CLASE</span>
+          <h4 id="anaTitle">El oficio de mesero</h4>
+          <p id="anaText">La herramienta que sabe escuchar y traducir pedidos. Vive en <code>java.util</code>: por eso necesitas el import (su uniforme).</p>
+        </div>
+        <div class="ana-see"><button class="btn btn-ghost" id="anaSee">Ver en la escena ↑</button></div>
+      </div>
+    </div>
+
+    <div class="ana-practice reveal sub-pane active" id="anaPractice">
       <div class="prac-top">
         <span class="t">🎟️ OTRA ESCENA · LA TAQUILLA DEL CINE</span>
         <span class="prac-badge" id="pracBadge">Paso 1 / 5</span>
@@ -1098,6 +1155,7 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
       <h2>Cada método es una pregunta distinta.</h2>
       <p>El mesero <b>sc</b> sabe pedir de muchas formas. Elige un plato y pruébalo en la escena real.</p>
     </div>
+    <div class="sub-tabs light-tabs" id="cartaTabs"></div>
     <div class="menu-board reveal" id="menuBoard"></div>
   </div>
 </section>
@@ -1110,8 +1168,13 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
       <h2>Cuando el mesero se confunde.</h2>
       <p>Los errores también se aprenden viéndolos. Provócalos en la escena y mira qué pasa.</p>
     </div>
-    <div class="err-grid">
-      <div class="err-card reveal">
+    <div class="sub-tabs" id="errTabs">
+      <button class="stab active" data-err="0">🤯 Mismatch</button>
+      <button class="stab" data-err="1">👻 Sin import</button>
+      <button class="stab" data-err="2">💤 Cerrado</button>
+    </div>
+    <div class="err-grid" id="errGrid">
+      <div class="err-card reveal e-active">
         <div class="face">🤯</div>
         <h4>InputMismatchException</h4>
         <p>El cliente dice <b>«pizza»</b> pero pediste <b>sc.nextInt()</b>. El mesero esperaba un número y no sabe qué anotar.</p>
@@ -2060,6 +2123,34 @@ $('#mobDock').addEventListener('click',e=>{
   const b=e.target.closest('.dock-btn');
   if(!b) return;
   showView(b.dataset.view);
+});
+/* Sub-pestañas internas (Práctica, Carta, Errores) para cero scroll en móvil */
+$('#anaTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.stab'); if(!b) return;
+  const sub=b.dataset.sub;
+  $$('#anaTabs .stab').forEach(t=>t.classList.toggle('active', t===b));
+  $('#anaPractice').classList.toggle('active', sub==='taquilla');
+  $('#anaSubPieces').classList.toggle('active', sub==='piezas');
+  AU.blip();
+});
+const cartaTabs=$('#cartaTabs');
+cartaTabs.innerHTML=MENU.map((m,i)=>`<button class="stab${i===0?' active':''}" data-mi="${i}">${m.m}()</button>`).join('');
+const menuItems=$$('#menuBoard .menu-item');
+if(menuItems[0]) menuItems[0].classList.add('m-active');
+cartaTabs.addEventListener('click',e=>{
+  const b=e.target.closest('.stab'); if(!b) return;
+  const idx=parseInt(b.dataset.mi,10);
+  $$('#cartaTabs .stab').forEach((t,i)=>t.classList.toggle('active', i===idx));
+  menuItems.forEach((m,i)=>m.classList.toggle('m-active', i===idx));
+  AU.blip();
+});
+const errCards=$$('#errGrid .err-card');
+$('#errTabs').addEventListener('click',e=>{
+  const b=e.target.closest('.stab'); if(!b) return;
+  const idx=parseInt(b.dataset.err,10);
+  $$('#errTabs .stab').forEach((t,i)=>t.classList.toggle('active', i===idx));
+  errCards.forEach((c,i)=>c.classList.toggle('e-active', i===idx));
+  AU.blip();
 });
 window.addEventListener('hashchange',()=>{
   const h=location.hash.slice(1);
