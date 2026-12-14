@@ -78,20 +78,37 @@ section{scroll-margin-top:calc(var(--navh) + 14px)}
 #soundBtn svg{width:16px;height:16px}
 #menuBtn{display:none;margin-left:auto;background:var(--surface);border:1px solid var(--line);color:var(--amber);width:42px;height:42px;border-radius:12px;font-size:1.2rem}
 @media(max-width:860px){
-  #menuBtn{display:block}
-  #navLinks{
-    position:fixed;top:var(--navh);left:0;right:0;flex-direction:column;gap:2px;padding:12px 16px 16px;
-    background:rgba(27,18,16,.97);border-bottom:1px solid var(--line);
-    transform:translateY(-130%);transition:transform .3s cubic-bezier(.2,.9,.3,1);z-index:-1;
+  #menuBtn{display:none!important}
+  #navLinks{display:none!important}
+  #soundBtn{margin-left:auto}
+}
+
+/* modo app: 1 vista a la vez (cero swipe) */
+section[id]{display:none}
+section[id].view-active{display:block;min-height:100dvh;animation:cardIn .26s ease-out}
+#mobDock{display:none}
+@media(max-width:860px){
+  section[id].view-active{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+  #mobDock{
+    position:fixed;left:0;right:0;bottom:0;z-index:1100;
+    display:grid;grid-template-columns:repeat(6,1fr);gap:2px;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    background:rgba(22,15,13,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border-top:1px solid var(--line);
+    box-shadow:0 -10px 30px rgba(0,0,0,.55);
   }
-  #navLinks.open{transform:translateY(0)}
-  #navLinks a{padding:12px}
-  #soundBtn{margin-left:0}
+  .dock-btn{
+    border:none;background:transparent;color:var(--muted);border-radius:11px;
+    padding:6px 2px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:.6rem;font-weight:700;letter-spacing:.02em;transition:.18s;
+  }
+  .dock-btn .di{font-size:1.15rem;line-height:1}
+  .dock-btn.active{color:var(--ink);background:linear-gradient(135deg,var(--amber),var(--amber2))}
 }
 
 /* ---------- HERO / ESCENA ---------- */
 #escena{
-  position:relative;padding:calc(var(--navh) + 34px) clamp(14px,3vw,32px) 60px;
+  position:relative;padding:calc(var(--navh) + 16px) clamp(12px,3vw,32px) 32px;
   background:
     radial-gradient(900px 500px at 12% -5%, rgba(255,159,28,.16), transparent 60%),
     radial-gradient(700px 420px at 88% 12%, rgba(255,90,95,.10), transparent 60%),
@@ -647,13 +664,8 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
 </nav>
 
 <!-- ============ ESCENA ============ -->
-<section id="escena">
+<section id="escena" class="view-active">
   <div class="glow g1"></div><div class="glow g2"></div>
-  <div class="hero-head reveal in">
-    <span class="eyebrow">Lección interactiva · Java</span>
-    <h1>Un <em>mesero</em> para tu teclado.</h1>
-    <p>Mira cómo <code>Scanner sc = new Scanner(System.in);</code> convierte lo que escribes en datos que tu programa cocina. Toca, escribe y provoca errores: aquí se aprende haciendo.</p>
-  </div>
 
   <div class="hero-grid">
     <!-- COLUMNA ESCENA -->
@@ -1174,6 +1186,15 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
   </div>
 </section>
 
+<nav id="mobDock" aria-label="Navegación móvil">
+  <button class="dock-btn active" data-view="escena"><span class="di">🍽️</span><span>Escena</span></button>
+  <button class="dock-btn" data-view="anatomia"><span class="di">🎟️</span><span>Práctica</span></button>
+  <button class="dock-btn" data-view="carta"><span class="di">📜</span><span>Carta</span></button>
+  <button class="dock-btn" data-view="errores"><span class="di">🚨</span><span>Errores</span></button>
+  <button class="dock-btn" data-view="reto"><span class="di">🧠</span><span>Reto</span></button>
+  <button class="dock-btn" data-view="codigo"><span class="di">⌨️</span><span>Java</span></button>
+</nav>
+
 <div id="confetti"></div>
 
 <script>
@@ -1660,8 +1681,8 @@ function renderAna(key){
 $$('.atok').forEach(b=>b.addEventListener('click',()=>{ renderAna(b.dataset.tok); AU.pop(); }));
 $('#anaSee').addEventListener('click',()=>{
   const map={waiter:waiter,tag:tagSc,kitchen:kitchenG,customer:$('#customerG')};
-  document.getElementById('escena').scrollIntoView({behavior:reduced?'auto':'smooth'});
-  setTimeout(()=>pulseEl(map[ANA[anaSel].see]),500);
+  showView('escena');
+  setTimeout(()=>pulseEl(map[ANA[anaSel].see]),350);
   AU.blip();
 });
 
@@ -1867,17 +1888,18 @@ $('#menuBoard').innerHTML = MENU.map(i=>`
   </div>`).join('');
 $$('.try-btn').forEach(b=>b.addEventListener('click',()=>{
   input.value=b.dataset.example; guessType();
-  document.getElementById('escena').scrollIntoView({behavior:reduced?'auto':'smooth'});
+  showView('escena');
+  if(S.hired && !S.closed) goStep(3);
   const mb=$(`.mbtn[data-method="${b.dataset.method}"]`);
   setTimeout(()=>{ mb.classList.add('pulse'); setTimeout(()=>mb.classList.remove('pulse'),2100);
     if(!S.hired){ hireBtn.classList.add('pulse'); setTimeout(()=>hireBtn.classList.remove('pulse'),2100); caption('🤵','Primero <b>contrata al mesero</b>, luego pulsa el método resaltado.'); }
     else caption('👉','Pedido listo en la mesa. Pulsa el <b>método resaltado</b>.');
-  },500);
+  },300);
   AU.pop();
 }));
 
 /* ================= ERRORES EN VIVO ================= */
-function goScene(){ document.getElementById('escena').scrollIntoView({behavior:reduced?'auto':'smooth'}); }
+function goScene(){ showView('escena'); }
 $('#errMismatchBtn').addEventListener('click',async()=>{
   goScene(); const g=S.gen;
   if(S.closed) reset();
@@ -2011,43 +2033,44 @@ $('#dlBtn').addEventListener('click',()=>{
   AU.ok();
 });
 
-/* ================= NAV / SCROLL ================= */
-const menuBtn=$('#menuBtn'), navLinks=$('#navLinks');
-menuBtn.addEventListener('click',()=>{
-  const open=navLinks.classList.toggle('open');
-  menuBtn.setAttribute('aria-expanded',String(open));
-  menuBtn.textContent=open?'✕':'☰';
-});
-navLinks.addEventListener('click',e=>{
-  if(e.target.tagName==='A'){ navLinks.classList.remove('open'); menuBtn.textContent='☰'; menuBtn.setAttribute('aria-expanded','false'); }
-});
-const spy=new IntersectionObserver(es=>{
-  es.forEach(e=>{ if(e.isIntersecting){
-    $$('#navLinks a').forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+e.target.id));
-  }});
-},{rootMargin:'-40% 0px -55% 0px'});
-$$('section[id]').forEach(s=>spy.observe(s));
-
-const ro=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); ro.unobserve(e.target); } }),{threshold:.12});
-$$('.reveal').forEach(el=>ro.observe(el));
-
-if(!reduced){
-  let ticking=false;
-  addEventListener('scroll',()=>{
-    if(ticking) return; ticking=true;
-    requestAnimationFrame(()=>{
-      const y=scrollY;
-      const g1=$('.glow.g1'),g2=$('.glow.g2');
-      if(y<900){ g1.style.transform=`translateY(${y*.12}px)`; g2.style.transform=`translateY(${y*-.08}px)`; }
-      ticking=false;
-    });
-  },{passive:true});
+/* ================= NAV / VISTAS (CERO SWIPE) ================= */
+const VIEWS=['escena','anatomia','carta','errores','reto','codigo'];
+function showView(id, silent=false){
+  const target=VIEWS.includes(id)?id:'escena';
+  $$('section[id]').forEach(s=>{
+    const on=s.id===target;
+    s.classList.toggle('view-active', on);
+    if(on) s.querySelectorAll('.reveal').forEach(el=>el.classList.add('in'));
+  });
+  $$('#navLinks a').forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+target));
+  $$('#mobDock .dock-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===target));
+  window.scrollTo(0,0);
+  if(history.replaceState) history.replaceState(null,'','#'+target);
+  if(!silent) AU.blip();
 }
+
+$('.brand').addEventListener('click',e=>{ e.preventDefault(); showView('escena'); });
+$('#navLinks').addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  if(!a) return;
+  e.preventDefault();
+  showView(a.getAttribute('href').slice(1));
+});
+$('#mobDock').addEventListener('click',e=>{
+  const b=e.target.closest('.dock-btn');
+  if(!b) return;
+  showView(b.dataset.view);
+});
+window.addEventListener('hashchange',()=>{
+  const h=location.hash.slice(1);
+  if(VIEWS.includes(h)) showView(h,true);
+});
 
 /* ================= INIT ================= */
 reset();
 guessType();
 renderAna('Scanner');
+showView(location.hash.slice(1)||'escena', true);
 </script>
 </body>
 </html>
