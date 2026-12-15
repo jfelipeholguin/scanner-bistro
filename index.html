@@ -279,7 +279,37 @@ body.in-roadmap #soundBtn{margin-left:auto}
   background:linear-gradient(180deg,var(--surface),#241811);border:1px solid var(--line);border-radius:22px;
   box-shadow:0 30px 60px -20px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,243,224,.06);overflow:hidden;
 }
-.scene-top{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+body:not(.in-roadmap) .brand{display:none}
+#navStepPill{
+  font-family:'JetBrains Mono',monospace;font-size:.76rem;font-weight:800;color:var(--muted);
+  margin:0 auto;letter-spacing:.06em;
+}
+body.in-roadmap #navStepPill{display:none}
+#soundBtn #soundState,#soundBtn .dot{display:none}
+#soundBtn{padding:8px 10px}
+.anno{display:none!important}
+.stage-reset{
+  position:absolute;top:8px;right:8px;z-index:8;
+  width:32px;height:32px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(20,13,10,.72);color:var(--muted);font-size:.95rem;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);transition:.18s;
+}
+.stage-reset:hover{color:var(--amber);border-color:var(--amber)}
+.step-nav{display:none!important}
+.scene-top{display:none!important}
+#codeLine{display:none!important}
+#stepCard4 #log, #stepCard4 .rail-wrap{display:none!important}
+.step4-summary{
+  font-family:'JetBrains Mono',monospace;font-size:.86rem;font-weight:700;
+  background:#0d1420;border:1px solid rgba(122,229,130,.35);border-radius:12px;
+  padding:12px 14px;color:var(--mint);text-align:center;
+}
+.step4-summary.is-err{border-color:rgba(255,77,77,.45);color:#ffb3b3}
+.step4-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.step4-btns .btn{margin-top:0}
+.focus-lbl{font-size:.78rem;font-weight:700;color:var(--muted);margin-bottom:8px;text-align:center}
+#mNext,#mHas{display:none}
+#mobDock{grid-template-columns:repeat(3,1fr)!important}
 .scene-mini-acts{display:flex;align-items:center;gap:6px;margin-left:auto}
 .mini-btn{
   border:1px solid var(--line);background:var(--surface2);color:var(--cream);
@@ -796,14 +826,12 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
     <span><b>Java Bistró</b><small>Ruta interactiva · 0% a 100%</small></span>
   </a>
   <button id="backRoadBtn" class="back-road" title="Volver al mapa de progreso">← Ruta</button>
+  <span id="navStepPill">1 / 4</span>
   <button id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
   <div id="navLinks">
-    <a href="#escena" class="active">La escena</a>
+    <a href="#escena" class="active">Escena</a>
     <a href="#anatomia">Práctica</a>
-    <a href="#carta">La carta</a>
-    <a href="#errores">Errores</a>
-    <a href="#reto">El reto</a>
-    <a href="#codigo">Código</a>
+    <a href="#reto">Reto</a>
   </div>
   <button id="soundBtn" aria-pressed="true" title="Silenciar todo">
     <svg id="soundOnIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5 6 9H2v6h4l5 4V5z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
@@ -848,6 +876,7 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
           </div>
         </div>
         <div id="sceneWrap" class="anno-on">
+          <button id="stageResetBtn" class="stage-reset" title="Reiniciar escena" aria-label="Reiniciar escena">↺</button>
           <svg id="sceneSvg" viewBox="0 0 960 540" preserveAspectRatio="xMidYMid meet" aria-label="Restaurante interactivo: cliente, mesero y cocina">
             <defs>
               <linearGradient id="gWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e1d15"/><stop offset="1" stop-color="#201410"/></linearGradient>
@@ -1038,20 +1067,20 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
       </div>
 
       <div class="card step-hidden" id="stepCard2">
-        <h3><span class="n">2</span> El cliente habla (tu teclado)</h3>
-        <div class="input-row">
-          <input id="clientInput" type="text" maxlength="60" value="25" placeholder="Escribe algo… y pulsa Enter" aria-label="Lo que dice el cliente">
-          <button id="diceBtn" title="Pedido aleatorio" aria-label="Pedido aleatorio">🎲</button>
-        </div>
-        <div class="type-guess">Parece un: <b id="typeGuess" class="int">int</b></div>
-        <div class="chips">
+        <div class="focus-lbl">Toca qué dice el cliente (o escribe):</div>
+        <div class="chips" style="margin-top:0;margin-bottom:10px;justify-content:center">
           <button class="chip" data-v="25">25</button>
           <button class="chip" data-v="3.14">3.14</button>
           <button class="chip" data-v="Ana López">Ana López</button>
           <button class="chip" data-v="true">true</button>
           <button class="chip" data-v="pizza">pizza 🍕</button>
         </div>
-        <button id="step2NextBtn" class="btn btn-primary step2-next">Elegir cómo escucha el mesero →</button>
+        <div class="input-row">
+          <input id="clientInput" type="text" maxlength="60" value="25" placeholder="Otro texto…" aria-label="Lo que dice el cliente">
+          <button id="diceBtn" title="Pedido aleatorio" aria-label="Pedido aleatorio" style="display:none">🎲</button>
+          <button id="step2NextBtn" class="btn btn-primary" style="width:auto;padding:10px 16px">Usar →</button>
+        </div>
+        <div class="type-guess" style="display:none">Parece un: <b id="typeGuess" class="int">int</b></div>
       </div>
 
       <div class="card step-hidden" id="stepCard3">
@@ -1067,13 +1096,16 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
       </div>
 
       <div class="card log-card step-hidden" id="stepCard4">
-        <h3><span class="n">4</span> Consola de la cocina <span class="live-dot"></span></h3>
+        <div class="step4-summary" id="step4Summary">int edad = sc.nextInt(); → 25</div>
         <div id="log" aria-live="polite"></div>
         <div class="rail-wrap">
           <div class="rl">🎫 Comandas entregadas</div>
           <div id="rail"></div>
         </div>
-        <button id="step4AgainBtn" class="btn btn-ghost step4-back">← Hacer otro pedido</button>
+        <div class="step4-btns">
+          <button id="step4AgainBtn" class="btn btn-ghost">↺ Otro pedido</button>
+          <button id="step4PracticeBtn" class="btn btn-primary">🎟️ Ir a Práctica →</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1365,10 +1397,7 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
 <nav id="mobDock" aria-label="Navegación móvil">
   <button class="dock-btn active" data-view="escena"><span class="di">🍽️</span><span>Escena</span></button>
   <button class="dock-btn" data-view="anatomia"><span class="di">🎟️</span><span>Práctica</span></button>
-  <button class="dock-btn" data-view="carta"><span class="di">📜</span><span>Carta</span></button>
-  <button class="dock-btn" data-view="errores"><span class="di">🚨</span><span>Errores</span></button>
   <button class="dock-btn" data-view="reto"><span class="di">🧠</span><span>Reto</span></button>
-  <button class="dock-btn" data-view="codigo"><span class="di">⌨️</span><span>Java</span></button>
 </nav>
 
 <div id="confetti"></div>
@@ -1584,6 +1613,8 @@ function setUiStep(n, resetMax=false){
     d.disabled = s>maxStep;
   });
   closeBtn.classList.toggle('step-hidden', maxStep<4);
+  const pill=$('#navStepPill');
+  if(pill) pill.textContent=`${uiStep} / 4`;
 }
 function goStep(n){ setUiStep(n, false); }
 stepDots.forEach(d=>d.addEventListener('click', ()=>{
@@ -1697,6 +1728,8 @@ async function order(m){
     tagQ.classList.remove('hide');
     log('code',`${M.decl} = sc.${m}();`);
     log('err',`${parsed.exc}: ${parsed.msg}`);
+    const s4=$('#step4Summary');
+    if(s4){ s4.textContent=`✗ ${parsed.exc} (${m})`; s4.classList.add('is-err'); }
     caption('🤯',parsed.cap);
     ok=await pause(800/S.speed); if(!ok||!alive(g)) return;
     tagQ.classList.add('hide');
@@ -1712,6 +1745,8 @@ async function order(m){
   if(typeof markProgress==='function') markProgress('escena');
   log('code',`${M.decl} = sc.${m}();`);
   log('ok',`El mesero anotó: ${parsed.show} (${M.type})`);
+  const s4=$('#step4Summary');
+  if(s4){ s4.textContent=`${M.decl} = sc.${m}();  // ${trunc(parsed.show)}`; s4.classList.remove('is-err'); }
   log('out',M.out(parsed));
   caption('🔔',`¡Pedido entregado! La cocina recibió <b>${trunc(parsed.show)}</b> (${M.type}).`);
   finish();
@@ -1779,9 +1814,11 @@ step2NextBtn.addEventListener('click', ()=>{
 step4AgainBtn.addEventListener('click', ()=>{
   if(S.closed){ reset(); AU.blip(); return; }
   goStep(2);
-  caption('🗣️','Cambia lo que dice el cliente y vuelve a pedir un método.');
+  caption('🗣️','Elige qué dice el cliente.');
   AU.blip();
 });
+$('#step4PracticeBtn').addEventListener('click', ()=>showView('anatomia'));
+$('#stageResetBtn').addEventListener('click', ()=>{ reset(); AU.blip(); });
 mBtns.forEach(b=>b.addEventListener('click', ()=>order(b.dataset.method)));
 closeBtn.addEventListener('click', closeScanner);
 $('#resetBtn').addEventListener('click', ()=>{ reset(); AU.blip(); });
@@ -1823,7 +1860,7 @@ function guessType(){
 }
 input.addEventListener('input',guessType);
 input.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); order(S.hired&&!S.closed?S.lastMethod:'nextLine'); if(!S.hired) hire(); } });
-$$('.chip').forEach(c=>c.addEventListener('click',()=>{ input.value=c.dataset.v; guessType(); AU.pop(); input.focus(); }));
+$$('.chip').forEach(c=>c.addEventListener('click',()=>{ input.value=c.dataset.v; guessType(); goStep(3); caption('📝',`El cliente dijo «${c.dataset.v}». Elige el método.`); AU.pop(); }));
 const POOL=['25','3.14','Ana López','true','false','pizza','42','hola mundo','7','99.9','Café Scanner','1024'];
 $('#diceBtn').addEventListener('click',()=>{ input.value=POOL[Math.floor(Math.random()*POOL.length)]; guessType(); AU.pop(); });
 
@@ -2272,6 +2309,8 @@ const VIEWS=['roadmap','escena','anatomia','carta','errores','reto','codigo'];
 function showView(id, silent=false){
   const target=VIEWS.includes(id)?id:'roadmap';
   document.body.classList.toggle('in-roadmap', target==='roadmap');
+  const pill=$('#navStepPill');
+  if(pill) pill.style.display = target==='escena' ? '' : 'none';
   $$('section[id]').forEach(s=>{
     const on=s.id===target;
     s.classList.toggle('view-active', on);
