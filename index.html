@@ -297,7 +297,12 @@ body.in-roadmap #navStepPill{display:none}
 .stage-reset:hover{color:var(--amber);border-color:var(--amber)}
 .step-nav{display:none!important}
 .scene-top{display:none!important}
-#codeLine{display:none!important}
+#codeLine{
+  margin-top:8px!important;padding:8px 10px!important;min-height:38px!important;
+  justify-content:center;font-size:.8rem!important;
+}
+#noHearG{transition:opacity .35s}
+#noHearG .nh-wave{stroke-dasharray:8 8;animation:flow 1.4s linear infinite}
 #stepCard4 #log, #stepCard4 .rail-wrap{display:none!important}
 .step4-summary{
   font-family:'JetBrains Mono',monospace;font-size:.86rem;font-weight:700;
@@ -984,6 +989,17 @@ footer .fl{margin-top:6px;font-size:.72rem;color:#7a6a58}
               <text x="821" y="384" text-anchor="middle" font-family="Outfit" font-weight="700" font-size="14" fill="#c9b39c">tu programa (procesa los datos)</text>
             </g>
 
+            <!-- estado inicial: la cocina NO oye al cliente (sin mesero) -->
+            <g id="noHearG">
+              <path class="nh-wave" d="M205 276 Q 315 244 418 264" fill="none" stroke="#ff5a5f" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+              <path class="nh-wave" d="M502 264 Q 604 244 704 258" fill="none" stroke="#ff5a5f" stroke-width="4" stroke-linecap="round" opacity=".35"/>
+              <circle cx="460" cy="264" r="34" fill="#2a1215" stroke="#ff5a5f" stroke-width="3.5" filter="url(#soft)"/>
+              <text x="460" y="274" text-anchor="middle" font-size="30">🔇</text>
+              <rect x="394" y="306" width="132" height="26" rx="13" fill="#2a1215" stroke="#ff5a5f" stroke-width="2"/>
+              <text x="460" y="324" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="13" fill="#ffb3b3">NO SE OYEN</text>
+              <text x="850" y="232" font-family="Alfa Slab One" font-size="28" fill="#ffb347">?</text>
+            </g>
+
             <!-- enlace de escucha -->
             <path id="linkPath" class="hide" d="M 196 292 Q 400 236 584 306" stroke="#7ae582" stroke-width="3" fill="none" opacity=".7"/>
 
@@ -1657,8 +1673,9 @@ async function hire(){
     return;
   }
 
-  caption('📝','Contratando: <code>new Scanner(System.in)</code>…');
+  caption('📝','Construyendo: <code>Scanner sc = new Scanner(System.in);</code>');
   AU.hire();
+  $('#noHearG').classList.add('hide');
   $('#codePlaceholder').style.display='none';
   waiter.classList.remove('ghost','closed'); waiter.style.opacity='1';
   walk(600,1100);
@@ -1675,7 +1692,7 @@ async function hire(){
   log('ok','Mesero contratado: Scanner sc = new Scanner(System.in);');
   syncButtons();
   if(!S.demo){
-    const okNext=await pause(650/S.speed);
+    const okNext=await pause(1150/S.speed);
     if(okNext && alive(g) && uiStep===1) nextClientOrder();
   }else{
     goStep(3);
@@ -1777,6 +1794,7 @@ function reset(){
   waiter.style.transition=''; waiter.style.transitionDuration='';
   face('left');
   hideBubble(); tagSc.classList.add('hide'); tagZ.classList.add('hide'); tagQ.classList.add('hide');
+  $('#noHearG').classList.remove('hide');
   linkPath.classList.add('hide'); kitchenG.classList.remove('cooking');
   $$('#codeLine .tok').forEach(t=>t.classList.remove('on'));
   $('#codePlaceholder').style.display='';
