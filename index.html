@@ -1614,7 +1614,8 @@ function setUiStep(n, resetMax=false){
   });
   closeBtn.classList.toggle('step-hidden', maxStep<4);
   const pill=$('#navStepPill');
-  if(pill) pill.textContent=`${uiStep} / 4`;
+  const displayStep = uiStep===1 ? 1 : (uiStep<=3 ? 2 : 3);
+  if(pill) pill.textContent=`${displayStep} / 3`;
 }
 function goStep(n){ setUiStep(n, false); }
 stepDots.forEach(d=>d.addEventListener('click', ()=>{
@@ -1672,13 +1673,12 @@ async function hire(){
   linkPath.classList.remove('hide');
   badge('live');
   log('ok','Mesero contratado: Scanner sc = new Scanner(System.in);');
-  caption('👂','<code>sc</code> ya escucha al cliente. <b>Paso 2:</b> decide qué dice el cliente.');
   syncButtons();
   if(!S.demo){
     const okNext=await pause(650/S.speed);
-    if(okNext && alive(g) && uiStep===1) goStep(2);
+    if(okNext && alive(g) && uiStep===1) nextClientOrder();
   }else{
-    goStep(2);
+    goStep(3);
   }
 }
 
@@ -1730,6 +1730,7 @@ async function order(m){
     log('err',`${parsed.exc}: ${parsed.msg}`);
     const s4=$('#step4Summary');
     if(s4){ s4.textContent=`✗ ${parsed.exc} (${m})`; s4.classList.add('is-err'); }
+    step4AgainBtn.textContent='↺ Reintentar';
     caption('🤯',parsed.cap);
     ok=await pause(800/S.speed); if(!ok||!alive(g)) return;
     tagQ.classList.add('hide');
@@ -1747,6 +1748,7 @@ async function order(m){
   log('ok',`El mesero anotó: ${parsed.show} (${M.type})`);
   const s4=$('#step4Summary');
   if(s4){ s4.textContent=`${M.decl} = sc.${m}();  // ${trunc(parsed.show)}`; s4.classList.remove('is-err'); }
+  step4AgainBtn.textContent='Siguiente cliente →';
   log('out',M.out(parsed));
   caption('🔔',`¡Pedido entregado! La cocina recibió <b>${trunc(parsed.show)}</b> (${M.type}).`);
   finish();
@@ -1811,11 +1813,30 @@ step2NextBtn.addEventListener('click', ()=>{
   caption('📝','Ahora elige <b>qué método</b> usará el mesero para anotar ese pedido.');
   AU.pop();
 });
+const CLIENT_QUEUE=['25','3.14','Ana López','true','42','9.99','Café Java','false'];
+let clientIdx=0;
+function nextClientOrder(){
+  const val=CLIENT_QUEUE[clientIdx % CLIENT_QUEUE.length];
+  clientIdx++;
+  input.value=val; guessType();
+  showBubble(val,'say');
+  caption('🗣️',`El cliente dice <b>«${val}»</b>. Orquesta al mesero:`);
+  goStep(3);
+  AU.pop();
+}
+
 step4AgainBtn.addEventListener('click', ()=>{
   if(S.closed){ reset(); AU.blip(); return; }
-  goStep(2);
-  caption('🗣️','Elige qué dice el cliente.');
-  AU.blip();
+  const s4=$('#step4Summary');
+  if(s4 && s4.classList.contains('is-err')){
+    const val=input.value.trim();
+    showBubble(val,'say');
+    caption('🗣️',`El cliente sigue diciendo <b>«${val}»</b>. Intenta otro método:`);
+    goStep(3);
+    AU.blip();
+  }else{
+    nextClientOrder();
+  }
 });
 $('#step4PracticeBtn').addEventListener('click', ()=>showView('anatomia'));
 $('#stageResetBtn').addEventListener('click', ()=>{ reset(); AU.blip(); });
